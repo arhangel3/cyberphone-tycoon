@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050508">
-<meta name="description" content="CyberPhone Tycoon — собери смартфон, припаяй детали, закрути болты, протестируй и продай подороже.">
+<meta name="description" content="CyberPhone Tycoon — выбери модель iPhone или Tecno, собери смартфон из деталей, припаяй контакты, закрути болты, протестируй и продай подороже. Учебная игра про устройство телефона.">
 <title>💎 CyberPhone Tycoon</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 8 92 50 50 92 8 50Z' fill='%2300ffcc'/%3E%3C/svg%3E">
 <style>
@@ -125,6 +125,41 @@
   @keyframes questPulse {
     0%, 100% { box-shadow: 0 0 20px rgba(0,255,204,0.25); }
     50% { box-shadow: 0 0 30px rgba(0,255,204,0.6); }
+  }
+
+  /* ===== MODEL SWITCH: всегда на экране ===== */
+  .model-switch {
+    position: absolute; top: 51px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 6px 4px 9px; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(10,16,20,0.9), rgba(0,0,0,0.85));
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    backdrop-filter: blur(8px);
+    z-index: 99; max-width: calc(100vw - 16px);
+  }
+  .model-switch-label {
+    font-family: var(--font-t); font-size: 8px; letter-spacing: 0.08em;
+    color: #7c8792; white-space: nowrap;
+  }
+  .model-choice {
+    display: flex; align-items: center; gap: 4px;
+    background: #15151d; border: 1px solid #33333f; color: #9aa4ac;
+    border-radius: 14px; padding: 5px 9px;
+    font-family: var(--font-t); font-size: 10px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  .model-choice:hover { color: #e6edf2; border-color: #5a6672; }
+  .model-choice.active {
+    color: #000; background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 14px rgba(0,255,204,0.45);
+  }
+  .model-choice:active { transform: scale(0.95); }
+  @media (max-width: 380px) {
+    .model-switch { gap: 4px; padding: 3px 5px 3px 7px; }
+    .model-switch-label { display: none; }
+    .model-choice { font-size: 9px; padding: 4px 7px; }
   }
 
   /* ===== PHONE 3D ===== */
@@ -1139,6 +1174,7 @@
   <div class="workbench" id="workbench">
     <div class="bg-grid"></div>
     <div class="quest-bar" id="quest-text">Загрузка...</div>
+    <div class="model-switch" id="model-switch" role="group" aria-label="Модель телефона"></div>
 
     <div class="phone-wrapper" id="phone-wrapper">
       <div class="phone-scene" id="phone" style="transform: rotateX(15deg) rotateY(-20deg);">
@@ -1544,7 +1580,7 @@ function renderSchoolBody(body) {
     <h3>Модель и деньги</h3>
     <div class="lesson-card">
       <div class="lesson-icon">${modelInfo.icon}</div>
-      <div><div class="lesson-title">${modelInfo.name}</div><div class="lesson-text">${modelInfo.desc}<br>Модель переключается в магазине.</div></div>
+      <div><div class="lesson-title">${modelInfo.name}</div><div class="lesson-text">${modelInfo.desc}<br>Модель переключается кнопками над телефоном — нажми 🍎 iPhone или 📱 Tecno.</div></div>
     </div>
     <div class="lesson-card">
       <div class="lesson-icon">💰</div>
@@ -1558,7 +1594,7 @@ function renderSchoolBody(body) {
     <p>Собери смартфон из пяти деталей, припаяй контакты, закрути болты, протестируй и продай. На вырученные деньги покупай детали получше и открывай новые годы. В безлимитном режиме можно сразу пробовать любые доступные детали.</p>
     <h3>Шаги</h3>
     ${[
-      ['🛒','1. Купи детали','В магазине выбери процессор, камеру, экран, батарею и корпус.'],
+      ['🛒','1. Выбери модель и купи детали','Над телефоном переключи модель (iPhone +15% к цене), затем купи в магазине процессор, камеру, экран, батарею и корпус.'],
       ['🔧','2. Сними крышку','Нажми «Снять», чтобы открыть корпус.'],
       ['🎒','3. Собери','Открой инвентарь и тапни по каждой детали — она встанет в свой слот.'],
       ['🔥','4. Припаяй','Тапни по жёлтым контактам, пока они не станут зелёными.'],
@@ -1798,6 +1834,7 @@ function updateUI() {
   }
   questText.textContent = getQuestHint();
   questText.classList.toggle('pulse', state.phase === 'OPEN' || state.phase === 'SELL');
+  renderModelSwitch();
   const canOpen = state.phase === 'OPEN' || state.phase === 'BUILD' || (state.phase === 'BUY' && hasAnyPart());
   btnOpen.disabled = !canOpen;
   btnOpen.textContent = cover.classList.contains('open') ? '🔒 Закрыть' : '🔧 Снять';
@@ -1850,11 +1887,6 @@ function renderContent(tab, c) {
 
 function renderShop(c) {
   const catNames = { processor:'🔲 Процессоры', camera:'📷 Камеры', screen:'📱 Экраны', battery:'🔋 Батареи', chassis:'🧱 Корпуса' };
-  const modelRow = document.createElement('div');
-  modelRow.className = 'model-row';
-  modelRow.innerHTML = `<span class="model-label">Модель:</span>` + Object.entries(PHONE_MODELS).map(([id, m]) => `<button class="model-btn ${state.phoneModel === id ? 'active' : ''}" data-model="${id}" title="${m.desc}">${m.icon} ${m.name}</button>`).join('');
-  modelRow.querySelectorAll('.model-btn').forEach(b => b.onclick = () => setPhoneModel(b.dataset.model));
-  c.appendChild(modelRow);
   const kit = document.createElement('button');
   kit.className = 'btn-buy';
   kit.style.cssText = 'width:100%;margin-bottom:4px;';
@@ -2099,6 +2131,20 @@ function buySkin(i, cost) {
   SND.success(); save(); renderUI();
 }
 
+function renderModelSwitch() {
+  const box = $('model-switch');
+  if (!box) return;
+  const html = '<span class="model-switch-label">МОДЕЛЬ</span>' + Object.entries(PHONE_MODELS).map(([id, m]) => {
+    const on = state.phoneModel === id;
+    return `<button class="model-choice ${on ? 'active' : ''}" data-model="${id}" title="${m.desc}" aria-pressed="${on}">${m.icon} ${m.name}</button>`;
+  }).join('');
+  if (box.dataset.signature !== html) {
+    box.dataset.signature = html;
+    box.innerHTML = html;
+    box.querySelectorAll('.model-choice').forEach(b => b.onclick = () => setPhoneModel(b.dataset.model));
+  }
+}
+
 function applyCoverStyle() {
   const model = PHONE_MODELS[state.phoneModel] || PHONE_MODELS.iphone;
   cover.dataset.brand = model.brand;
@@ -2177,14 +2223,13 @@ function tryPlaceItem(item) {
   if (state.inventory[item.id] <= 0) delete state.inventory[item.id];
   if (!state.learnedParts) state.learnedParts = {};
   if (!state.partExplained) state.partExplained = {};
-  const firstTime = !state.partExplained[item.type];
   state.partExplained[item.type] = true;
   state.learnedParts[item.type] = true;
   installPart(slot, item);
   SND.snap();
   save(); renderUI();
 
-  if (firstTime) setTimeout(() => showPartExplanation(item), 250);
+  setTimeout(() => showPartExplanation(item), 250);
 
   const eqCount = Object.keys(state.equipped).length;
   if (eqCount === 5) {
@@ -2196,7 +2241,6 @@ function tryPlaceItem(item) {
       const type = s.dataset.type;
       if (state.equipped[type] && !state.soldered[type]) activateSolderUI(s, type);
     });
-    if (!firstTime) setTimeout(() => { if (state.phase === 'SOLDER') showTutorial('solder'); }, 300);
     if (state.staff.solderer) autoSolderAll();
     renderUI();
   }
