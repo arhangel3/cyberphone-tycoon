@@ -1005,18 +1005,20 @@ function renderShop(c) {
 }
 
 function renderUpgrades(c) {
-  const add = (title, sub, fn, cost) => {
+  const add = (title, sub, fn, cost, maxed = false) => {
     const div = document.createElement('div');
     div.className = 'shop-card';
     div.innerHTML = `
       <div class="item-info"><div class="item-name">${title}</div><div class="item-stats">${sub}</div></div>
-      <button class="btn-buy" ${state.money < cost ? 'disabled' : ''}>$${cost}</button>
+      <button class="btn-buy" ${maxed || state.money < cost ? 'disabled' : ''}>${maxed ? 'МАКС' : '$'+cost}</button>
     `;
-    div.querySelector('button').onclick = fn;
+    if (!maxed) div.querySelector('button').onclick = fn;
     c.appendChild(div);
   };
-  add('🔧 Скорость пайки', `Ур. ${state.upgrades.solderSpeed} · тапов: ${solderTaps()}`, () => upgrade('solderSpeed', 1000*state.upgrades.solderSpeed), 1000*state.upgrades.solderSpeed);
-  add('🔩 Скорость закрутки', `Ур. ${state.upgrades.screwSpeed} · тапов: ${screwTaps()}`, () => upgrade('screwSpeed', 1500*state.upgrades.screwSpeed), 1500*state.upgrades.screwSpeed);
+  const solderMax = state.upgrades.solderSpeed >= 3;
+  const screwMax = state.upgrades.screwSpeed >= 4;
+  add('🔧 Скорость пайки', `Ур. ${state.upgrades.solderSpeed} · тапов: ${solderTaps()}`, () => upgrade('solderSpeed', 1000*state.upgrades.solderSpeed), 1000*state.upgrades.solderSpeed, solderMax);
+  add('🔩 Скорость закрутки', `Ур. ${state.upgrades.screwSpeed} · тапов: ${screwTaps()}`, () => upgrade('screwSpeed', 1500*state.upgrades.screwSpeed), 1500*state.upgrades.screwSpeed, screwMax);
   add('📈 Маркетинг', `+${(state.upgrades.marketing-1)*10}% к цене`, () => upgrade('marketing', 2000*state.upgrades.marketing), 2000*state.upgrades.marketing);
 }
 
@@ -1142,6 +1144,8 @@ function buyPart(id) {
 }
 
 function upgrade(type, cost) {
+  if (type === 'solderSpeed' && state.upgrades.solderSpeed >= 3) return;
+  if (type === 'screwSpeed' && state.upgrades.screwSpeed >= 4) return;
   if (state.money < cost) { SND.error(); return; }
   state.money -= cost; state.upgrades[type]++;
   SND.success(); save(); renderUI();
