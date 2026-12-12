@@ -542,6 +542,112 @@
   .tutorial-actions { display: flex; gap: 8px; justify-content: center; }
   .tutorial-actions .btn-buy { padding: 10px 22px; font-size: 12px; }
 
+  /* ===== SCHOOL ===== */
+  .school-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px; animation: fadeIn 0.2s;
+    overflow-y: auto;
+  }
+  .school-card {
+    width: min(600px, 100%);
+    max-height: min(88dvh, 760px);
+    background: linear-gradient(135deg, #12121a, #08080c);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,255,204,0.2);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .school-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    padding: 16px 18px 10px;
+  }
+  .school-title {
+    font-family: var(--font-t); font-size: 17px; font-weight: 900;
+    color: var(--accent); text-shadow: 0 0 10px rgba(0,255,204,0.4);
+  }
+  .school-sub { font-size: 11px; color: #888; margin-top: 4px; line-height: 1.4; }
+  .school-close {
+    background: #111; border: 1px solid #333; color: #aaa;
+    width: 30px; height: 30px; border-radius: 50%;
+    font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .school-close:active { transform: scale(0.92); }
+  .school-tabs { display: flex; gap: 5px; padding: 0 14px 10px; flex-wrap: wrap; }
+  .school-tab {
+    background: #15151d; border: 1px solid #2a2a35; color: #888;
+    padding: 7px 9px; border-radius: 8px;
+    font-family: var(--font-t); font-size: 9px; font-weight: 700;
+    cursor: pointer;
+  }
+  .school-tab.active { color: #000; background: var(--accent); border-color: var(--accent); }
+  .school-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 18px; -webkit-overflow-scrolling: touch; }
+  .school-body::-webkit-scrollbar { width: 4px; }
+  .school-body::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+  .school-body h3 {
+    font-family: var(--font-t); font-size: 12px; color: #fff;
+    margin: 12px 0 6px;
+  }
+  .school-body p { font-size: 12px; line-height: 1.55; color: #bbb; margin-bottom: 8px; }
+  .lesson-card {
+    display: flex; gap: 10px; padding: 10px;
+    background: #15151d; border: 1px solid #2a2a35; border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .lesson-card.highlight { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,255,204,0.25); }
+  .lesson-icon { font-size: 22px; line-height: 1; flex-shrink: 0; }
+  .lesson-title { font-weight: 700; color: #fff; font-size: 13px; margin-bottom: 3px; }
+  .lesson-text { font-size: 11.5px; line-height: 1.5; color: #aaa; }
+  .lesson-fact { font-size: 11px; color: var(--accent); margin-top: 4px; line-height: 1.45; }
+  .glossary-item {
+    margin-bottom: 8px; padding: 8px 10px;
+    background: #15151d; border-radius: 8px; border: 1px solid #222;
+  }
+  .glossary-term { font-weight: 700; color: #fff; font-size: 12px; }
+  .glossary-text { font-size: 11.5px; color: #aaa; line-height: 1.45; }
+  .quiz-progress {
+    font-family: var(--font-t); font-size: 10px; color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .quiz-question { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.4; }
+  .quiz-option {
+    display: block; width: 100%; text-align: left;
+    background: #15151d; border: 1px solid #333; color: #ccc;
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 6px;
+    font-family: var(--font-b); font-size: 12px; cursor: pointer; transition: 0.15s;
+  }
+  .quiz-option:active { transform: scale(0.99); }
+  .quiz-option.correct { border-color: var(--accent); background: rgba(0,255,204,0.1); color: #fff; }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(255,42,85,0.1); color: #fff; }
+  .quiz-option:disabled { cursor: default; opacity: 0.85; }
+  .quiz-feedback {
+    font-size: 11.5px; line-height: 1.5; color: #bbb;
+    background: #15151d; border-left: 3px solid var(--accent);
+    padding: 8px 10px; border-radius: 4px; margin: 8px 0;
+  }
+  .quiz-feedback.bad { border-left-color: var(--danger); }
+  .quiz-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .quiz-actions .btn-buy { flex: 1; }
+  .school-badge { text-align: center; padding: 18px 10px; }
+  .school-badge .big { font-size: 46px; margin-bottom: 8px; }
+  .school-badge .title {
+    font-family: var(--font-t); color: var(--accent);
+    font-size: 16px; margin-bottom: 6px;
+  }
+  .school-badge .text { font-size: 12px; color: #aaa; line-height: 1.55; }
+  .info-btn {
+    background: transparent; border: 1px solid #3a3a4a; color: #888;
+    width: 20px; height: 20px; border-radius: 50%;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    flex-shrink: 0; margin-left: 4px; padding: 0;
+    font-family: var(--font-b);
+  }
+  .info-btn:active { color: var(--accent); border-color: var(--accent); }
+  .item-name-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .item-name-row .item-name { flex: 0 1 auto; }
+
   /* ===== EFFECTS ===== */
   .spark {
     position: fixed; width: 6px; height: 6px;
@@ -593,7 +699,7 @@
 </head>
 <body>
 
-<h1 class="sr-only">CyberPhone Tycoon — игра про сборку и продажу смартфонов</h1>
+<h1 class="sr-only">CyberPhone Tycoon — учебная игра про устройство смартфона</h1>
 
 <header>
   <div class="logo">💎 CYBERPHONE</div>
@@ -601,7 +707,7 @@
     <div class="stat money">💵<span id="ui-money">5000</span></div>
     <div class="stat era">📅<span id="ui-era">2010</span></div>
     <div class="stat xp">⭐<span id="ui-level">1</span></div>
-    <button class="help-btn" onclick="openHelp()" aria-label="Помощь">?</button>
+    <button class="help-btn" onclick="openSchool('howto')" aria-label="Школа">?</button>
   </div>
   <div class="xp-track" aria-hidden="true"><div class="xp-fill" id="ui-xp-fill"></div></div>
 </header>
@@ -688,13 +794,13 @@ const DB = {
     { id:'cpu1', name:'Snapdragon S1', cost:100, value:250, era:2010, type:'processor', icon:'🔲' },
     { id:'cpu2', name:'Snapdragon 810', cost:500, value:1200, era:2015, type:'processor', icon:'🔳' },
     { id:'cpu3', name:'Apple A13', cost:2000, value:5000, era:2020, type:'processor', icon:'⬛' },
-    { id:'cpu4', name:'M1 Chip', cost:5000, value:12000, era:2025, type:'processor', icon:'⚫' }
+    { id:'cpu4', name:'Apple A18 Pro', cost:5000, value:12000, era:2025, type:'processor', icon:'⚫' }
   ],
   camera: [
     { id:'cam1', name:'5MP Sensor', cost:80, value:200, era:2010, type:'camera', icon:'📷' },
     { id:'cam2', name:'Sony 12MP', cost:400, value:1000, era:2015, type:'camera', icon:'📸' },
     { id:'cam3', name:'Samsung 108MP', cost:1500, value:4000, era:2020, type:'camera', icon:'🔭' },
-    { id:'cam4', name:'Leica 200MP', cost:4000, value:10000, era:2025, type:'camera', icon:'🔬' }
+    { id:'cam4', name:'Samsung 200MP', cost:4000, value:10000, era:2025, type:'camera', icon:'🔬' }
   ],
   screen: [
     { id:'scr1', name:'LCD 60Hz', cost:120, value:300, era:2010, type:'screen', icon:'📱' },
@@ -725,6 +831,66 @@ const SKINS = [
 
 const SLOT_NAMES = { camera:'Камера', processor:'CPU', screen:'Экран', battery:'Батарея', chassis:'Корпус' };
 
+const PART_INFO = {
+  processor: {
+    icon: '🧠', title: 'Процессор (CPU)',
+    short: 'Мозг телефона: выполняет команды и считает.',
+    long: 'Процессор берёт команды из памяти, декодирует их и выполняет вычисления. У него есть ядра — независимые вычислительные блоки. Больше ядер и выше частота — быстрее игры и приложения, но выше расход энергии.',
+    fact: 'Частота в гигагерцах (ГГц) — это миллиарды тактов в секунду.',
+    game: 'Snapdragon S1 → Snapdragon 810 → Apple A13 → Apple A18 Pro'
+  },
+  camera: {
+    icon: '📷', title: 'Камера',
+    short: 'Превращает свет в электрический сигнал.',
+    long: 'Свет проходит через линзу и попадает на матрицу — сенсор из миллионов светочувствительных точек. Чем больше мегапикселей, тем больше деталей, но качество зависит ещё от размера сенсора, оптики и обработки изображения.',
+    fact: '12 МП — это 12 миллионов пикселей на матрице.',
+    game: '5MP → Sony 12MP → Samsung 108MP → Samsung 200MP'
+  },
+  screen: {
+    icon: '📱', title: 'Экран (дисплей)',
+    short: 'Показывает картинку из миллионов пикселей.',
+    long: 'Каждый пиксель состоит из субпикселей красного, зелёного и синего цвета. В LCD подсветка светит через фильтры, а в OLED пиксели светятся сами. Частота обновления показывает, сколько раз в секунду меняется картинка: 60 Гц — 60 раз, 120 Гц — 120 раз.',
+    fact: 'Гц (герц) — это одно обновление в секунду.',
+    game: 'LCD 60Hz → OLED 90Hz → LTPO 120Hz → Foldable OLED'
+  },
+  battery: {
+    icon: '🔋', title: 'Батарея',
+    short: 'Хранит энергию и питает все детали.',
+    long: 'В телефонах чаще всего стоят литий-ионные аккумуляторы: при зарядке ионы двигаются в одну сторону, при разрядке — в другую. Ёмкость в мА·ч показывает, сколько заряда помещается: 4000 мА·ч — это примерно 4 ампера в течение часа.',
+    fact: 'мА·ч — миллиампер-час, единица ёмкости аккумулятора.',
+    game: '2000mAh → 4000mAh → 6000mAh → Graphene'
+  },
+  chassis: {
+    icon: '🧱', title: 'Корпус',
+    short: 'Защищает детали, держит форму и отводит тепло.',
+    long: 'Корпус соединяет детали и защищает их от ударов и пыли. Материал влияет на вес, прочность и теплоотвод: пластик дешевле, алюминий легче и прочнее, титан ещё прочнее, а углеволокно лёгкое и жёсткое.',
+    fact: 'Металлический корпус помогает отводить тепло от процессора.',
+    game: 'Plastic → Aluminum → Titanium → Carbon Fiber'
+  }
+};
+
+const GLOSSARY = [
+  { term:'МП (мегапиксель)', text:'Миллион точек на матрице камеры. Чем больше МП, тем больше деталей на фото — но это не единственный показатель качества.' },
+  { term:'Гц (герц)', text:'Одно событие в секунду. У экрана частота показывает, сколько раз в секунду обновляется картинка: 60 Гц, 90 Гц, 120 Гц.' },
+  { term:'мА·ч (миллиампер-час)', text:'Ёмкость аккумулятора: сколько заряда он может хранить. 4000 мА·ч — примерно 4 ампера в течение часа.' },
+  { term:'нм (нанометр)', text:'Миллиардная часть метра. В процессорах так измеряют размер элементов: меньше нанометров — меньше энергии и тепла.' },
+  { term:'Ядро процессора', text:'Вычислительный блок внутри процессора. Несколько ядер могут выполнять несколько задач одновременно.' },
+  { term:'Пиксель', text:'Минимальная точка изображения. Экран и матрица камеры состоят из миллионов пикселей.' },
+  { term:'LCD и OLED', text:'Два типа экранов. В LCD светит общая подсветка, в OLED каждый пиксель светится сам — поэтому чёрный цвет получается глубже.' },
+  { term:'Li-ion', text:'Литий-ионный аккумулятор — самый распространённый тип батареи в смартфонах.' }
+];
+
+const QUIZ = [
+  { id:'cpu', q:'Что делает процессор?', options:['Хранит фотографии','Выполняет команды и вычисления','Превращает свет в электричество'], answer:1, explain:'Процессор — мозг телефона: он выполняет команды программ.' },
+  { id:'mp', q:'Что означает «12 МП» у камеры?', options:['12 миллионов пикселей','12 кадров в секунду','12 минут записи видео'], answer:0, explain:'МП — мегапиксель, то есть миллион точек матрицы.' },
+  { id:'hz', q:'Экран 120 Гц обновляется…', options:['120 раз в секунду','120 раз в минуту','120 минут без подзарядки'], answer:0, explain:'Гц — количество обновлений в секунду. 120 Гц — 120 обновлений.' },
+  { id:'mah', q:'Что показывает ёмкость 4000 мА·ч?', options:['Сколько энергии хранит батарея','Разрешение экрана','Скорость процессора'], answer:0, explain:'мА·ч — единица ёмкости аккумулятора.' },
+  { id:'body', q:'Зачем корпусу металл?', options:['Чтобы телефон был тяжелее','Для прочности и отвода тепла','Для увеличения памяти'], answer:1, explain:'Металл защищает детали и помогает охлаждать процессор.' },
+  { id:'nm', q:'Что такое нанометр в процессоре?', options:['Размер элементов: меньше — эффективнее','Количество ядер','Частота обновления экрана'], answer:0, explain:'Техпроцесс в нанометрах: меньше элементы — меньше энергии и тепла.' },
+  { id:'cam', q:'Какой компонент отвечает за фото?', options:['Экран','Камера','Батарея'], answer:1, explain:'Свет попадает на матрицу камеры, и телефон сохраняет изображение.' },
+  { id:'oled', q:'Почему OLED может быть экономичнее LCD?', options:['Пиксели светятся сами, и чёрный не подсвечивается','В нём нет пикселей','Он вообще не использует энергию'], answer:0, explain:'В OLED каждый пиксель — источник света; чёрные пиксели выключаются.' }
+];
+
 // ============================================================
 // 2. STATE
 // ============================================================
@@ -738,7 +904,10 @@ let state = {
   upgrades: { solderSpeed: 1, screwSpeed: 1, marketing: 1 },
   unlockedSkins: [0],
   activeSkin: 0,
-  prestige: 1
+  prestige: 1,
+  learnedParts: {},
+  quizCorrect: {},
+  quizIndex: 0
 };
 
 // ============================================================
@@ -783,7 +952,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => { applyLayou
 // 4. TUTORIAL
 // ============================================================
 const TUT = {
-  welcome: { icon:'👋', title:'Добро пожаловать!', text:'Ты — владелец фабрики смартфонов. Покупай детали, собирай телефоны и продавай их.' },
+  welcome: { icon:'👋', title:'Добро пожаловать!', text:'Это учебная игра: ты собираешь смартфон и узнаёшь, что делает каждая деталь. Покупай детали, собирай телефоны и продавай их.' },
   shop: { icon:'🛒', title:'Шаг 1: Магазин', text:'Открой вкладку «Магазин» и купи по одной детали:<br>• CPU<br>• Камера<br>• Экран<br>• Батарея<br>• Корпус' },
   open: { icon:'🔧', title:'Шаг 2: Крышка', text:'Нажми <b>«Снять крышку»</b> — откроется корпус телефона.' },
   build: { icon:'🎒', title:'Шаг 3: Сборка', text:'Открой <b>«Инвентарь»</b> и тапни по каждой детали. Она встанет в свой слот.' },
@@ -822,6 +991,212 @@ function showTutorial(key, force = false) {
 function openHelp() {
   const map = { buy:'shop', open:'open', build:'build', solder:'solder', screw:'screw', test:'test', sell:'sell' };
   showTutorial(map[state.phase.toLowerCase()] || 'shop', true);
+}
+
+// ============================================================
+// 4b. SCHOOL
+// ============================================================
+let schoolTab = 'howto';
+let schoolHighlight = null;
+
+function closeSchool() {
+  const ov = document.querySelector('.school-overlay');
+  if (ov) ov.remove();
+}
+
+function openSchool(tab = 'howto', partType = null) {
+  schoolTab = tab || 'howto';
+  schoolHighlight = partType || null;
+  renderSchool();
+}
+
+function renderSchool() {
+  closeSchool();
+  const ov = document.createElement('div');
+  ov.className = 'school-overlay';
+  const card = document.createElement('div');
+  card.className = 'school-card';
+  card.innerHTML = `
+    <div class="school-head">
+      <div>
+        <div class="school-title">🎓 Школа CyberPhone</div>
+        <div class="school-sub">Учебный проект: собирай телефон и узнавай, как он устроен.</div>
+      </div>
+      <button class="school-close" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="school-tabs">
+      ${[['howto','📖 Как играть'],['parts','🔧 Детали'],['glossary','📚 Словарь'],['quiz','🧠 Проверь себя']].map(([id,label]) => `<button class="school-tab ${schoolTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('')}
+    </div>
+    <div class="school-body"></div>
+  `;
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  ov.addEventListener('click', (e) => { if (e.target === ov) closeSchool(); });
+  card.querySelector('.school-close').onclick = closeSchool;
+  card.querySelectorAll('.school-tab').forEach(t => {
+    t.onclick = () => { schoolTab = t.dataset.tab; schoolHighlight = null; renderSchool(); };
+  });
+  renderSchoolBody(card.querySelector('.school-body'));
+}
+
+function renderSchoolBody(body) {
+  if (schoolTab === 'parts') {
+    const learned = Object.keys(state.learnedParts || {}).length;
+    body.innerHTML = `
+      <div class="quiz-progress">Изучено деталей: ${learned} / 5</div>
+      <p>Пять деталей — пять систем телефона. В игре характеристики упрощены, но принципы настоящие.</p>
+      ${Object.entries(PART_INFO).map(([type, info]) => `
+        <div class="lesson-card ${schoolHighlight === type ? 'highlight' : ''}" data-lesson="${type}">
+          <div class="lesson-icon">${info.icon}</div>
+          <div>
+            <div class="lesson-title">${info.title}</div>
+            <div class="lesson-text">${info.long}</div>
+            <div class="lesson-fact">💡 ${info.fact}</div>
+            <div class="lesson-fact" style="color:#888">В игре: ${info.game}</div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+    if (schoolHighlight) {
+      const el = body.querySelector(`[data-lesson="${schoolHighlight}"]`);
+      if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 50);
+    }
+    return;
+  }
+
+  if (schoolTab === 'glossary') {
+    body.innerHTML = `
+      <p>Короткий словарь терминов, которые встречаются в игре и в характеристиках телефонов.</p>
+      ${GLOSSARY.map(g => `<div class="glossary-item"><div class="glossary-term">${g.term}</div><div class="glossary-text">${g.text}</div></div>`).join('')}
+    `;
+    return;
+  }
+
+  if (schoolTab === 'quiz') {
+    state.quizIndex = Math.max(0, Math.min(Number(state.quizIndex) || 0, QUIZ.length));
+    const score = Object.keys(state.quizCorrect || {}).length;
+    if (state.quizIndex >= QUIZ.length) {
+      const learned = Object.keys(state.learnedParts || {}).length;
+      body.innerHTML = `
+        <div class="school-badge">
+          <div class="big">${score === QUIZ.length ? '🏅' : '📘'}</div>
+          <div class="title">${score === QUIZ.length ? 'Знаток смартфонов!' : 'Викторина пройдена'}</div>
+          <div class="text">Правильно: ${score} из ${QUIZ.length}.<br>Деталей изучено: ${learned} из 5.<br>${score === QUIZ.length ? 'Отличный результат — можно показывать учителю.' : 'Можно пройти ещё раз и улучшить результат.'}</div>
+          <div class="quiz-actions"><button class="btn-buy" id="quiz-restart">Пройти ещё раз</button></div>
+        </div>
+      `;
+      body.querySelector('#quiz-restart').onclick = () => { state.quizIndex = 0; save(); renderSchool(); };
+      return;
+    }
+    const q = QUIZ[state.quizIndex];
+    body.innerHTML = `
+      <div class="quiz-progress">Вопрос ${state.quizIndex + 1} из ${QUIZ.length} · правильных: ${score}</div>
+      <p style="font-size:11px;color:#888;margin-bottom:8px;">За первый правильный ответ — $150 и 5 XP. Повторение — без награды.</p>
+      <div class="quiz-question">${q.q}</div>
+      ${q.options.map((opt, i) => `<button class="quiz-option" data-opt="${i}">${opt}</button>`).join('')}
+      <div class="quiz-slot"></div>
+    `;
+    body.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.onclick = () => answerQuiz(parseInt(btn.dataset.opt, 10), body);
+    });
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="quiz-feedback">Сейчас: ${getQuestHint()}</div>
+    <h3>Цель</h3>
+    <p>Собери смартфон из пяти деталей, припаяй контакты, закрути болты, протестируй и продай. На вырученные деньги покупай детали получше и открывай новые годы.</p>
+    <h3>Шаги</h3>
+    ${[
+      ['🛒','1. Купи детали','В магазине выбери процессор, камеру, экран, батарею и корпус.'],
+      ['🔧','2. Сними крышку','Нажми «Снять», чтобы открыть корпус.'],
+      ['🎒','3. Собери','Открой инвентарь и тапни по каждой детали — она встанет в свой слот.'],
+      ['🔥','4. Припаяй','Тапни по жёлтым контактам, пока они не станут зелёными.'],
+      ['🔩','5. Закрути','Тапни по четырём болтам по углам.'],
+      ['🐛','6. Проверь','Уничтожь баги на экране: обычный — 1 тап, бронированный — 2.'],
+      ['💸','7. Продай','Нажми «Продать» и получи деньги и опыт.']
+    ].map(([i,t,d]) => `<div class="lesson-card"><div class="lesson-icon">${i}</div><div><div class="lesson-title">${t}</div><div class="lesson-text">${d}</div></div></div>`).join('')}
+    <h3>Чему учит игра</h3>
+    <p>Ты узнаешь, что делают процессор, камера, экран, батарея и корпус, что означают мегапиксели, герцы, мА·ч и нанометры. А ещё — как из деталей получается готовый телефон.</p>
+    <div class="quiz-actions">
+      <button class="btn-buy" id="school-hint">Подсказка по шагу</button>
+      <button class="btn-buy" id="school-quiz" style="background:#444;box-shadow:0 3px 0 #222;">Проверь себя</button>
+    </div>
+  `;
+  body.querySelector('#school-hint').onclick = () => { closeSchool(); openHelp(); };
+  body.querySelector('#school-quiz').onclick = () => { schoolTab = 'quiz'; renderSchool(); };
+}
+
+function answerQuiz(chosen, body) {
+  const q = QUIZ[state.quizIndex];
+  if (!q) return;
+  const correct = chosen === q.answer;
+  body.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add('correct');
+    if (i === chosen && !correct) b.classList.add('wrong');
+  });
+  let reward = '';
+  if (correct) {
+    if (!state.quizCorrect[q.id]) {
+      state.quizCorrect[q.id] = true;
+      state.money += 150;
+      const lvl = addXP(5);
+      reward = ' +$150 и +5 XP.';
+      if (lvl.leveled) SND.success();
+    } else {
+      reward = ' Это повторение — без дополнительной награды.';
+    }
+  }
+  const slot = body.querySelector('.quiz-slot');
+  slot.innerHTML = `
+    <div class="quiz-feedback ${correct ? '' : 'bad'}">${correct ? '✅ Верно!' : '❌ Не совсем.'} ${q.explain}${reward}</div>
+    <div class="quiz-actions"><button class="btn-buy" id="quiz-next">${state.quizIndex + 1 >= QUIZ.length ? 'Итоги' : 'Дальше'}</button></div>
+  `;
+  slot.querySelector('#quiz-next').onclick = () => {
+    state.quizIndex++;
+    save();
+    renderUI();
+    renderSchool();
+  };
+  save();
+  renderUI();
+}
+
+function showAssemblyLesson() {
+  if (localStorage.getItem('lesson_assembly_v1')) return false;
+  document.querySelectorAll('.tutorial-overlay').forEach(o => o.remove());
+  const ov = document.createElement('div');
+  ov.className = 'school-overlay';
+  const card = document.createElement('div');
+  card.className = 'school-card';
+  card.innerHTML = `
+    <div class="school-head">
+      <div>
+        <div class="school-title">🔎 Что внутри телефона?</div>
+        <div class="school-sub">Ты собрал все пять деталей. Вот что делает каждая.</div>
+      </div>
+      <button class="school-close" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="school-body">
+      ${Object.values(PART_INFO).map(info => `<div class="lesson-card"><div class="lesson-icon">${info.icon}</div><div><div class="lesson-title">${info.title}</div><div class="lesson-text">${info.short}</div></div></div>`).join('')}
+      <p style="font-size:11px;color:#888">Подробнее — в «Школе» (кнопка «?»).</p>
+      <button class="btn-buy" id="assembly-next" style="width:100%">Дальше: пайка</button>
+    </div>
+  `;
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const close = () => {
+    try { localStorage.setItem('lesson_assembly_v1', '1'); } catch(e) {}
+    state.learnedParts = { processor:true, camera:true, screen:true, battery:true, chassis:true };
+    save();
+    ov.remove();
+    if (state.phase === 'SOLDER') showTutorial('solder');
+  };
+  card.querySelector('.school-close').onclick = close;
+  card.querySelector('#assembly-next').onclick = close;
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  return true;
 }
 
 // ============================================================
@@ -993,12 +1368,16 @@ function renderShop(c) {
       const owned = state.inventory[item.id] || 0;
       div.innerHTML = `
         <div class="item-info">
-          <div class="item-name">${item.name}</div>
+          <div class="item-name-row">
+            <div class="item-name">${item.name}</div>
+            <button class="info-btn" data-type="${item.type}" aria-label="Что это?" title="Что это?">i</button>
+          </div>
           <div class="item-stats">💰 +$${Math.floor(item.value * state.upgrades.marketing * state.prestige)}${owned ? ` · у тебя: ${owned}` : ''}</div>
         </div>
         <button class="btn-buy" ${state.money < item.cost ? 'disabled' : ''}>$${item.cost}</button>
       `;
-      div.querySelector('button').onclick = () => buyPart(item.id);
+      div.querySelector('.btn-buy').onclick = () => buyPart(item.id);
+      div.querySelector('.info-btn').onclick = (e) => { e.stopPropagation(); openSchool('parts', item.type); };
       c.appendChild(div);
     });
   }
@@ -1216,6 +1595,8 @@ function tryPlaceItem(item) {
   if (!slot) return;
   state.inventory[item.id]--;
   if (state.inventory[item.id] <= 0) delete state.inventory[item.id];
+  if (!state.learnedParts) state.learnedParts = {};
+  state.learnedParts[item.type] = true;
   installPart(slot, item);
   SND.snap();
   save(); renderUI();
@@ -1224,12 +1605,15 @@ function tryPlaceItem(item) {
   if (eqCount === 5) {
     state.phase = 'SOLDER';
     closeMobilePanel();
+    document.querySelectorAll('.tutorial-overlay').forEach(o => o.remove());
     updateUI();
     document.querySelectorAll('.slot').forEach(s => {
       const type = s.dataset.type;
       if (state.equipped[type] && !state.soldered[type]) activateSolderUI(s, type);
     });
-    setTimeout(() => showTutorial('solder'), 300);
+    setTimeout(() => {
+      if (!showAssemblyLesson()) showTutorial('solder');
+    }, 300);
     if (state.staff.solderer) autoSolderAll();
   }
 }
@@ -1532,6 +1916,22 @@ function finishTesting() {
 // ============================================================
 // 12. SELL
 // ============================================================
+function addXP(amount) {
+  state.xp += amount;
+  let leveled = false;
+  let newEra = null;
+  while (state.xp >= state.xpNext) {
+    state.xp -= state.xpNext;
+    state.level++;
+    state.xpNext = Math.floor(state.xpNext * 1.5);
+    leveled = true;
+    if (state.level === 5) { state.era = 2015; newEra = 2015; }
+    if (state.level === 10) { state.era = 2020; newEra = 2020; }
+    if (state.level === 15) { state.era = 2025; newEra = 2025; }
+  }
+  return { leveled, newEra };
+}
+
 function orderMatches() {
   if (!state.activeOrder) return false;
   return Object.values(state.equipped).some(it => it && it.id === state.activeOrder.reqId);
@@ -1559,21 +1959,10 @@ function sellPhone() {
     spawnText(window.innerWidth/2, window.innerHeight/2 - 60, '✅ Заказ выполнен!', 'var(--gold)');
   }
   state.money += total;
-  state.xp += Math.floor(total / 10);
-  let leveled = false;
-  let newEra = null;
-  while (state.xp >= state.xpNext) {
-    state.xp -= state.xpNext;
-    state.level++;
-    state.xpNext = Math.floor(state.xpNext * 1.5);
-    leveled = true;
-    if (state.level === 5) { state.era = 2015; newEra = 2015; }
-    if (state.level === 10) { state.era = 2020; newEra = 2020; }
-    if (state.level === 15) { state.era = 2025; newEra = 2025; }
-  }
-  if (leveled) {
+  const lvl = addXP(Math.floor(total / 10));
+  if (lvl.leveled) {
     spawnText(window.innerWidth/2, window.innerHeight/2 - 100, '⬆ LEVEL UP!', 'var(--accent)');
-    if (newEra) spawnText(window.innerWidth/2, window.innerHeight/2 - 140, `📅 Открыт ${newEra} год!`, 'var(--gold)');
+    if (lvl.newEra) spawnText(window.innerWidth/2, window.innerHeight/2 - 140, `📅 Открыт ${lvl.newEra} год!`, 'var(--gold)');
     SND.success();
   }
   spawnText(window.innerWidth/2, window.innerHeight/2, `+$${total.toLocaleString('ru-RU')}`, 'var(--gold)');
@@ -1691,6 +2080,9 @@ function load() {
     if (!raw) return;
     const s = JSON.parse(raw);
     Object.assign(state, s);
+    state.learnedParts = state.learnedParts || {};
+    state.quizCorrect = state.quizCorrect || {};
+    state.quizIndex = Math.max(0, Math.min(Number(state.quizIndex) || 0, QUIZ.length));
     for (let type in state.equipped) {
       const it = state.equipped[type];
       if (it) state.inventory[it.id] = (state.inventory[it.id] || 0) + 1;
