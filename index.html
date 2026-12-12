@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>💎 CyberPhone Tycoon</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508; --panel: rgba(15,15,22,0.98); --border: #2a2a35;
+    --accent: #00ffcc; --gold: #ffd700; --danger: #ff2a55; --text: #e0e0e0;
+    --font-t: 'Orbitron', sans-serif; --font-b: 'Roboto', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; height:100dvh; overflow:hidden; }
+  body {
+    background: radial-gradient(circle at 50% 50%, #151520 0%, #050508 100%);
+    color: var(--text); font-family: var(--font-b);
+    display:flex; flex-direction:column;
+    touch-action: manipulation; overscroll-behavior: none;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: rgba(10,10,15,0.98);
+    padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    border-bottom: 2px solid #000; z-index: 100; flex-shrink: 0;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .logo { font-family: var(--font-t); font-size: 11px; font-weight: 900; color: var(--accent); text-shadow: 0 0 8px var(--accent); white-space: nowrap; }
+  .stats { display: flex; gap: 4px; align-items: center; }
+  .stat {
+    background: #111; padding: 4px 7px; border-radius: 6px;
+    font-family: var(--font-t); font-size: 10px; font-weight: 700;
+    border: 1px solid #333; display: flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .stat.money { color: var(--gold); border-color: #554400; }
+  .stat.era { color: #fff; }
+  .stat.xp { color: var(--accent); border-color: #004433; }
+  .help-btn {
+    background: #111; border: 1px solid #333; color: var(--accent);
+    width: 28px; height: 28px; border-radius: 50%;
+    font-size: 14px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .help-btn:active { transform: scale(0.9); }
+
+  /* ===== GAME AREA ===== */
+  .game { flex: 1; position: relative; overflow: hidden; display: flex; }
+  .workbench {
+    position: relative; flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    transition: padding-bottom 0.35s cubic-bezier(0.25,1,0.5,1);
+    touch-action: none;
+  }
+  .workbench.panel-open { padding-bottom: 55dvh; }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,255,204,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,255,204,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transform: perspective(500px) rotateX(60deg) translateY(100px) translateZ(-300px);
+    pointer-events: none;
+  }
+
+  /* ===== QUEST ===== */
+  .quest-bar {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.92); padding: 8px 16px; border-radius: 20px;
+    border: 2px solid var(--accent);
+    font-family: var(--font-t); font-size: 11px; font-weight: 700;
+    color: var(--accent); box-shadow: 0 0 20px rgba(0,255,204,0.25);
+    z-index: 100; text-align: center;
+    max-width: calc(100vw - 20px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .quest-bar.pulse { animation: questPulse 1.5s infinite; }
+  @keyframes questPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,255,204,0.25); }
+    50% { box-shadow: 0 0 30px rgba(0,255,204,0.6); }
+  }
+
+  /* ===== PHONE 3D ===== */
+  .phone-wrapper {
+    transform: scale(var(--phone-scale, 0.7));
+    transition: transform 0.35s cubic-bezier(0.25,1,0.5,1);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .phone-scene {
+    position: relative; width: 300px; height: 580px;
+    transform-style: preserve-3d;
+    transition: transform 0.15s;
+  }
+  .phone-base {
+    position: absolute; inset: 0; border-radius: 40px;
+    background: #151515; transform: translateZ(-20px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.9);
+    border: 2px solid #222;
+  }
+  .chassis {
+    position: absolute; inset: 0; border-radius: 38px;
+    border: 2px solid #1a2a1f; background: #091510;
+    padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    transform: translateZ(0);
+    box-shadow: inset 0 0 50px #000;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(0,255,204,0.03) 15px, rgba(0,255,204,0.03) 17px),
+                      repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,255,204,0.03) 15px, rgba(0,255,204,0.03) 17px);
+  }
+  .slot-row { display: flex; gap: 10px; }
+  .slot {
+    background: rgba(0,0,0,0.6); border: 2px dashed #333; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+    transition: 0.2s;
+    touch-action: manipulation;
+  }
+  .slot.camera, .slot.processor { height: 90px; flex: 1; }
+  .slot.screen { height: 130px; }
+  .slot.battery { height: 100px; }
+  .slot.chassis { height: 80px; }
+  .slot .hint { font-family: var(--font-t); font-size: 11px; color: #444; pointer-events: none; }
+
+  /* ===== COVER ===== */
+  .cover {
+    position: absolute; inset: 0; border-radius: 40px;
+    border: 2px solid #555;
+    background: linear-gradient(135deg, #2a2a2a, #111);
+    transform-origin: left center;
+    transition: transform 0.6s cubic-bezier(0.25,1,0.5,1), background 0.3s;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+    transform: translateZ(25px) rotateY(0deg);
+    display: flex; justify-content: flex-end; align-items: flex-start; padding: 20px;
+    z-index: 20;
+  }
+  .cover.open { transform: translateZ(25px) rotateY(-130deg); }
+  .cam-island {
+    width: 100px; height: 100px; background: #000; border-radius: 24px;
+    border: 2px solid #333; display: flex; justify-content: space-around; align-items: center;
+    padding: 10px; box-shadow: inset 0 0 20px #000;
+  }
+  .lens { width: 35px; height: 35px; border-radius: 50%; background: #000; border: 3px solid #222; box-shadow: inset 0 0 10px #00aaff; }
+
+  /* ===== 3D PARTS ===== */
+  .part { position: absolute; inset: 4px; animation: drop 0.4s ease-out; z-index: 5; }
+  @keyframes drop {
+    0% { transform: scale(1.15); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .m-cpu { width: 100%; height: 100%; background: #1a3a22; border-radius: 6px; box-shadow: 0 6px 0 #0a1510, 0 10px 15px rgba(0,0,0,0.8); border: 1px solid #2a5a3a; display: flex; justify-content: center; align-items: center; }
+  .m-cpu-lid { width: 70%; height: 70%; background: linear-gradient(135deg, #ddd, #666); border-radius: 3px; box-shadow: 0 4px 5px rgba(0,0,0,0.6); }
+  .m-cam { width: 100%; height: 100%; background: #111; border-radius: 12px; box-shadow: 0 10px 0 #000, 0 15px 20px rgba(0,0,0,0.8); border: 1px solid #333; display: flex; justify-content: center; align-items: center; }
+  .m-cam-lens { width: 45px; height: 45px; border-radius: 50%; background: #000; border: 3px solid #444; box-shadow: inset 0 0 15px #00aaff, 0 5px 10px #000; }
+  .m-bat { width: 100%; height: 100%; background: linear-gradient(to right, #222, #333); border-radius: 6px; box-shadow: 0 12px 0 #000, 0 20px 20px rgba(0,0,0,0.8); border: 1px solid #444; }
+  .m-scr { width: 100%; height: 100%; background: #000; border-radius: 8px; box-shadow: 0 5px 0 #111, 0 10px 10px rgba(0,0,0,0.8); border: 1px solid #333; }
+  .m-chs { width: 100%; height: 100%; background: linear-gradient(135deg, #333, #111); border-radius: 8px; box-shadow: 0 15px 0 #000, 0 25px 25px rgba(0,0,0,0.8); border: 1px solid #555; }
+
+  /* ===== SOLDER PADS (Tap 3 times) ===== */
+  .solder-overlay {
+    position: absolute; inset: 0;
+    z-index: 10;
+    display: none;
+    pointer-events: none;
+    border-radius: 10px;
+  }
+  .solder-overlay.active { display: block; }
+  .solder-pad {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.85);
+    border: 3px solid #ffaa00;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    --p: 0%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    animation: padPulse 1.2s infinite;
+    box-shadow: 0 0 20px rgba(255,170,0,0.4);
+  }
+  @keyframes padPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,170,0,0.4); transform: translate(-50%,-50%) scale(1); }
+    50% { box-shadow: 0 0 30px rgba(255,170,0,0.8); transform: translate(-50%,-50%) scale(1.05); }
+  }
+  .solder-pad::before {
+    content: '';
+    position: absolute; inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from -90deg, #ffcc00 var(--p), transparent 0);
+    -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+    mask: radial-gradient(circle, transparent 62%, #000 63%);
+    pointer-events: none;
+  }
+  .solder-pad.done {
+    animation: none;
+    border-color: var(--accent);
+    background: rgba(0,255,204,0.15);
+    box-shadow: 0 0 25px rgba(0,255,204,0.6);
+    transform: translate(-50%,-50%) scale(1);
+  }
+  .solder-pad.done::before { --p: 100%; }
+  .solder-pad .pad-emoji { pointer-events: none; }
+
+  /* ===== SCREWS (Tap 4 times) ===== */
+  .screw {
+    position: absolute;
+    width: 44px; height: 44px;
+    background: radial-gradient(circle, #555, #222);
+    border-radius: 50%;
+    border: 2px solid #888;
+    z-index: 40;
+    display: none;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.8), inset 0 0 6px #000;
+    touch-action: manipulation;
+    --rot: 0deg;
+    --sp: 0%;
+  }
+  .screw::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(calc(45deg + var(--rot)));
+    width: 22px; height: 3px;
+    background: #000;
+    border-radius: 1px;
+    transition: transform 0.15s;
+  }
+  .screw.active { display: block; animation: screwPulse 1.2s infinite; }
+  @keyframes screwPulse {
+    0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,0.8), inset 0 0 6px #000, 0 0 0 rgba(0,255,204,0); }
+    50% { box-shadow: 0 2px 6px rgba(0,0,0,0.8), inset 0 0 6px #000, 0 0 18px var(--accent); }
+  }
+  .screw.done {
+    border-color: var(--accent);
+    background: radial-gradient(circle, #003322, #111);
+    pointer-events: none;
+    animation: none;
+  }
+  .screw.done::before { background: var(--accent); }
+  .screw:nth-of-type(1) { top: 8px; left: 8px; }
+  .screw:nth-of-type(2) { top: 8px; right: 8px; }
+  .screw:nth-of-type(3) { bottom: 8px; left: 8px; }
+  .screw:nth-of-type(4) { bottom: 8px; right: 8px; }
+  .screw-progress {
+    position: absolute;
+    bottom: -14px; left: 50%;
+    transform: translateX(-50%);
+    width: 44px; height: 6px;
+    background: #111;
+    border-radius: 3px;
+    border: 1px solid #333;
+    overflow: hidden;
+    display: none;
+  }
+  .screw.active .screw-progress { display: block; }
+  .screw-progress::after {
+    content: '';
+    display: block; height: 100%;
+    background: var(--accent);
+    width: var(--sp);
+    transition: width 0.15s;
+    box-shadow: 0 0 6px var(--accent);
+  }
+  .screw.done .screw-progress { display: none; }
+
+  /* ===== TEST SCREEN ===== */
+  .screen {
+    position: absolute; inset: 15px;
+    background: #000; border-radius: 30px;
+    z-index: 200;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none;
+    transition: 0.3s;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; }
+  .screen.glitch {
+    background: #1a0000; border: 4px solid var(--danger);
+    animation: shake 0.3s infinite;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(1px, 1px); }
+    50% { transform: translate(-1px, -1px); }
+  }
+  .bug {
+    position: absolute;
+    width: 50px; height: 50px;
+    background: var(--danger);
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    font-family: var(--font-t);
+    font-weight: 900; font-size: 22px; color: #fff;
+    cursor: crosshair;
+    transition: transform 0.12s, background 0.12s;
+    touch-action: manipulation;
+    box-shadow: 0 0 15px rgba(255,42,85,0.6);
+    will-change: left, top, transform;
+  }
+  .bug.armored {
+    background: linear-gradient(135deg, #ff2a55, #8b00ff);
+    box-shadow: 0 0 18px rgba(139,0,255,0.8);
+    border: 2px solid #ff88aa;
+  }
+  .bug.hit { background: #fff !important; transform: scale(1.25); }
+  .screen-ok { background: radial-gradient(circle, #003322, #000); border: 4px solid var(--accent); animation: none !important; }
+  .ok-text { font-size: 80px; color: var(--accent); text-shadow: 0 0 30px var(--accent); animation: pulse 1.5s infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .test-counter {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); padding: 5px 14px; border-radius: 12px;
+    border: 1px solid var(--accent);
+    font-family: var(--font-t); font-size: 13px; font-weight: 700;
+    color: var(--accent); z-index: 250; white-space: nowrap;
+  }
+
+  /* ===== CONTROLS ===== */
+  .controls {
+    position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 150;
+    transition: bottom 0.35s cubic-bezier(0.25,1,0.5,1);
+  }
+  .workbench.panel-open .controls { bottom: calc(55dvh + 12px); }
+  .btn {
+    background: var(--panel); color: #fff; border: 2px solid #333;
+    padding: 10px 12px; border-radius: 10px;
+    font-family: var(--font-t); font-size: 10px; font-weight: 700;
+    cursor: pointer; transition: 0.15s; backdrop-filter: blur(5px); white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary { background: #00b35f; border-color: #00b35f; box-shadow: 0 4px 0 #007a40; color: #fff; }
+  .btn.primary:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+  .btn:disabled { background: #222; border-color: #333; color: #555; cursor: not-allowed; box-shadow: none; }
+
+  /* ===== SIDE PANELS ===== */
+  .side-panel {
+    width: 320px; background: var(--panel);
+    display: none; flex-direction: column;
+    backdrop-filter: blur(15px); z-index: 50; flex-shrink: 0;
+  }
+  .side-panel.left { border-right: 2px solid #000; }
+  .side-panel.right { border-left: 2px solid #000; }
+  .tabs { display: flex; background: #08080c; border-bottom: 1px solid #222; }
+  .tab {
+    flex: 1; text-align: center; padding: 12px 0;
+    font-family: var(--font-t); font-size: 11px; font-weight: 700;
+    color: #666; cursor: pointer; transition: 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+  .panel-content {
+    flex: 1; overflow-y: auto; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .panel-content::-webkit-scrollbar { width: 4px; }
+  .panel-content::-webkit-scrollbar-track { background: #000; }
+  .panel-content::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  /* ===== CARDS ===== */
+  .shop-card {
+    background: #1a1a24; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; justify-content: space-between;
+    align-items: center; gap: 8px; transition: 0.2s;
+  }
+  .shop-card:active { transform: scale(0.98); }
+  .item-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .item-name { font-weight: 700; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-stats { font-size: 11px; color: #888; }
+  .btn-buy {
+    background: #00b35f; color: #fff; border: none;
+    padding: 8px 12px; border-radius: 8px;
+    font-family: var(--font-t); font-size: 11px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 3px 0 #007a40;
+    transition: 0.1s; flex-shrink: 0; white-space: nowrap;
+  }
+  .btn-buy:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+  .btn-buy:disabled { background: #333; color: #666; box-shadow: none; cursor: not-allowed; }
+
+  /* ===== INVENTORY ===== */
+  .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .inv-item {
+    background: #1a1a24; border: 2px solid #333; border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; position: relative; transition: 0.15s;
+    touch-action: manipulation; min-height: 72px; justify-content: center;
+  }
+  .inv-item:active { transform: scale(0.95); }
+  .inv-item.pulse-hint { animation: itemPulse 1s infinite; border-color: var(--accent); }
+  @keyframes itemPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(0,255,204,0); }
+    50% { box-shadow: 0 0 15px rgba(0,255,204,0.6); }
+  }
+  .inv-item .name { font-size: 10px; font-weight: 700; text-align: center; color: #ccc; line-height: 1.2; }
+  .inv-item .count {
+    background: var(--accent); color: #000;
+    font-family: var(--font-t); font-size: 11px; font-weight: 900;
+    padding: 2px 6px; border-radius: 10px;
+    position: absolute; top: -6px; right: -6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .inv-item .icon-big { font-size: 22px; line-height: 1; margin-bottom: 2px; }
+
+  /* ===== STAFF ===== */
+  .staff-card {
+    background: #1a1a24; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .staff-title { font-weight: 700; color: #fff; font-size: 14px; }
+
+  /* ===== MOBILE TAB BAR ===== */
+  .mobile-tab-bar {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.98);
+    border-top: 2px solid #000;
+    z-index: 600;
+    padding-bottom: env(safe-area-inset-bottom);
+    backdrop-filter: blur(10px);
+  }
+  .mobile-tab {
+    flex: 1; padding: 8px 2px;
+    background: transparent; border: none; color: #555;
+    font-family: var(--font-t); font-size: 9px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; transition: 0.2s;
+    border-top: 2px solid transparent;
+  }
+  .mobile-tab .ico { font-size: 18px; line-height: 1; }
+  .mobile-tab.active { color: var(--accent); border-top-color: var(--accent); background: rgba(0,255,204,0.05); }
+
+  /* ===== MOBILE PANEL ===== */
+  .mobile-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s; z-index: 400;
+  }
+  .mobile-backdrop.open { opacity: 1; pointer-events: auto; }
+  .mobile-panel {
+    display: none; position: fixed;
+    bottom: 0; left: 0; right: 0; height: 55dvh;
+    background: var(--panel);
+    border-top: 2px solid var(--accent);
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.25,1,0.5,1);
+    z-index: 500;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+  }
+  .mobile-panel.open { transform: translateY(0); }
+  .mobile-panel .drag-handle { width: 40px; height: 4px; background: #444; border-radius: 2px; margin: 8px auto 4px; flex-shrink: 0; }
+  .mobile-panel .panel-content { padding: 8px 12px 70px; }
+
+  /* ===== TUTORIAL ===== */
+  .tutorial-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px;
+    animation: fadeIn 0.25s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .tutorial-card {
+    background: linear-gradient(135deg, #1a1a24, #0a0a0f);
+    border: 2px solid var(--accent);
+    border-radius: 16px; padding: 24px 20px;
+    max-width: 380px; width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,255,204,0.3);
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .tutorial-icon { font-size: 46px; margin-bottom: 12px; filter: drop-shadow(0 0 15px var(--accent)); }
+  .tutorial-title {
+    font-family: var(--font-t); font-size: 16px; font-weight: 900;
+    color: var(--accent); margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(0,255,204,0.5);
+  }
+  .tutorial-text { font-size: 14px; color: #ccc; line-height: 1.5; margin-bottom: 18px; }
+  .tutorial-text b { color: var(--accent); }
+  .tutorial-actions { display: flex; gap: 8px; justify-content: center; }
+  .tutorial-actions .btn-buy { padding: 10px 22px; font-size: 12px; }
+
+  /* ===== EFFECTS ===== */
+  .spark {
+    position: fixed; width: 6px; height: 6px;
+    background: #fff;
+    box-shadow: 0 0 10px #ffcc00, 0 0 20px #ff9f1a;
+    border-radius: 50%; pointer-events: none; z-index: 10000;
+    animation: fly 0.6s ease-out forwards;
+  }
+  @keyframes fly {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+  .float-text {
+    position: fixed; pointer-events: none; z-index: 10000;
+    font-family: var(--font-t); font-size: 20px; font-weight: 900;
+    color: var(--accent); text-shadow: 0 0 10px #000, 0 2px 4px #000;
+    animation: floatUp 1.4s ease-out forwards; white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  body.desktop-ui .side-panel { display: flex; }
+  body.desktop-ui .mobile-tab-bar,
+  body.desktop-ui .mobile-backdrop,
+  body.desktop-ui .mobile-panel { display: none !important; }
+  body.desktop-ui .workbench.panel-open { padding-bottom: 0; }
+  body.desktop-ui .workbench.panel-open .controls { bottom: 20px; }
+  body.desktop-ui .controls { bottom: 20px; }
+  body.desktop-ui .logo { font-size: 18px; }
+  body.desktop-ui .stat { font-size: 14px; padding: 6px 12px; }
+  body.desktop-ui .quest-bar { font-size: 14px; padding: 10px 24px; }
+
+  body.mobile-ui .mobile-tab-bar { display: flex; }
+  body.mobile-ui .mobile-backdrop,
+  body.mobile-ui .mobile-panel { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💎 CYBERPHONE</div>
+  <div class="stats">
+    <div class="stat money">💵<span id="ui-money">5000</span></div>
+    <div class="stat era">📅<span id="ui-era">2010</span></div>
+    <div class="stat xp">⭐<span id="ui-level">1</span></div>
+    <button class="help-btn" onclick="openHelp()">?</button>
+  </div>
+</header>
+
+<div class="game">
+  <aside class="side-panel left" id="side-left">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('left','shop')">🛒 Магазин</div>
+      <div class="tab" onclick="switchTab('left','upgrades')">⚡ Улучш.</div>
+      <div class="tab" onclick="switchTab('left','skins')">🎨 Скины</div>
+    </div>
+    <div class="panel-content" id="left-content"></div>
+  </aside>
+
+  <div class="workbench" id="workbench">
+    <div class="bg-grid"></div>
+    <div class="quest-bar" id="quest-text">Загрузка...</div>
+
+    <div class="phone-wrapper" id="phone-wrapper">
+      <div class="phone-scene" id="phone" style="transform: rotateX(15deg) rotateY(-20deg);">
+        <div class="phone-base"></div>
+        <div class="chassis">
+          <div class="slot-row">
+            <div class="slot camera" data-type="camera"><span class="hint">Камера</span></div>
+            <div class="slot processor" data-type="processor"><span class="hint">CPU</span></div>
+          </div>
+          <div class="slot screen" data-type="screen"><span class="hint">Экран</span></div>
+          <div class="slot battery" data-type="battery"><span class="hint">Батарея</span></div>
+          <div class="slot chassis" data-type="chassis"><span class="hint">Корпус</span></div>
+        </div>
+
+        <div class="screw"><div class="screw-progress"></div></div>
+        <div class="screw"><div class="screw-progress"></div></div>
+        <div class="screw"><div class="screw-progress"></div></div>
+        <div class="screw"><div class="screw-progress"></div></div>
+
+        <div class="screen" id="test-screen"></div>
+
+        <div class="cover" id="cover">
+          <div class="cam-island"><div class="lens"></div><div class="lens"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="resetCamera()">🎯</button>
+      <button class="btn" onclick="resetPhone()">🔄 Сброс</button>
+      <button class="btn" id="btn-open" onclick="toggleCover()">🔧 Снять</button>
+      <button class="btn primary" id="btn-sell" onclick="sellPhone()" disabled>💸 Продать</button>
+    </div>
+  </div>
+
+  <aside class="side-panel right" id="side-right">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('right','inv')">🎒 Инвентарь</div>
+      <div class="tab" onclick="switchTab('right','orders')">📋 Заказы</div>
+      <div class="tab" onclick="switchTab('right','staff')">🤖 Бизнес</div>
+    </div>
+    <div class="panel-content" id="right-content"></div>
+  </aside>
+</div>
+
+<nav class="mobile-tab-bar">
+  <button class="mobile-tab" data-tab="shop"><span class="ico">🛒</span>Магаз</button>
+  <button class="mobile-tab" data-tab="upgrades"><span class="ico">⚡</span>Улучш</button>
+  <button class="mobile-tab" data-tab="skins"><span class="ico">🎨</span>Скины</button>
+  <button class="mobile-tab" data-tab="inv"><span class="ico">🎒</span>Инв</button>
+  <button class="mobile-tab" data-tab="orders"><span class="ico">📋</span>Заказ</button>
+  <button class="mobile-tab" data-tab="staff"><span class="ico">🤖</span>Бизнес</button>
+</nav>
+
+<div class="mobile-backdrop" id="mobile-backdrop" onclick="closeMobilePanel()"></div>
+<div class="mobile-panel" id="mobile-panel">
+  <div class="drag-handle"></div>
+  <div class="panel-content" id="mobile-content"></div>
+</div>
+
+<script>
+// ============================================================
+// 1. БАЗА
+// ============================================================
+const DB = {
+  processor: [
+    { id:'cpu1', name:'Snapdragon S1', cost:100, value:250, era:2010, type:'processor', icon:'🔲' },
+    { id:'cpu2', name:'Snapdragon 810', cost:500, value:1200, era:2015, type:'processor', icon:'🔳' },
+    { id:'cpu3', name:'Apple A13', cost:2000, value:5000, era:2020, type:'processor', icon:'⬛' },
+    { id:'cpu4', name:'M1 Chip', cost:5000, value:12000, era:2025, type:'processor', icon:'⚫' }
+  ],
+  camera: [
+    { id:'cam1', name:'5MP Sensor', cost:80, value:200, era:2010, type:'camera', icon:'📷' },
+    { id:'cam2', name:'Sony 12MP', cost:400, value:1000, era:2015, type:'camera', icon:'📸' },
+    { id:'cam3', name:'Samsung 108MP', cost:1500, value:4000, era:2020, type:'camera', icon:'🔭' },
+    { id:'cam4', name:'Leica 200MP', cost:4000, value:10000, era:2025, type:'camera', icon:'🔬' }
+  ],
+  screen: [
+    { id:'scr1', name:'LCD 60Hz', cost:120, value:300, era:2010, type:'screen', icon:'📱' },
+    { id:'scr2', name:'OLED 90Hz', cost:600, value:1500, era:2015, type:'screen', icon:'📲' },
+    { id:'scr3', name:'LTPO 120Hz', cost:2500, value:6000, era:2020, type:'screen', icon:'🖥' },
+    { id:'scr4', name:'Foldable OLED', cost:6000, value:15000, era:2025, type:'screen', icon:'📺' }
+  ],
+  battery: [
+    { id:'bat1', name:'2000mAh', cost:50, value:150, era:2010, type:'battery', icon:'🔋' },
+    { id:'bat2', name:'4000mAh', cost:300, value:800, era:2015, type:'battery', icon:'🔌' },
+    { id:'bat3', name:'6000mAh', cost:1200, value:3000, era:2020, type:'battery', icon:'⚡' },
+    { id:'bat4', name:'Graphene', cost:3000, value:8000, era:2025, type:'battery', icon:'💥' }
+  ],
+  chassis: [
+    { id:'chs1', name:'Plastic', cost:40, value:100, era:2010, type:'chassis', icon:'🧱' },
+    { id:'chs2', name:'Aluminum', cost:250, value:600, era:2015, type:'chassis', icon:'🥫' },
+    { id:'chs3', name:'Titanium', cost:1000, value:2500, era:2020, type:'chassis', icon:'⚙️' },
+    { id:'chs4', name:'Carbon Fiber', cost:2500, value:6000, era:2025, type:'chassis', icon:'🏁' }
+  ]
+};
+
+const SKINS = [
+  { name:'Стандарт', color:'linear-gradient(135deg, #2a2a2a, #111)', cost:0, bonus:0 },
+  { name:'Золото', color:'linear-gradient(135deg, #ffd700, #b8860b)', cost:5000, bonus:500 },
+  { name:'Неон', color:'linear-gradient(135deg, #00ffcc, #005544)', cost:15000, bonus:1500 },
+  { name:'Киберпанк', color:'linear-gradient(135deg, #ff00ff, #00ffff)', cost:50000, bonus:5000 }
+];
+
+const SLOT_NAMES = { camera:'Камера', processor:'CPU', screen:'Экран', battery:'Батарея', chassis:'Корпус' };
+
+// ============================================================
+// 2. STATE
+// ============================================================
+let state = {
+  money: 5000, era: 2010, level: 1, xp: 0, xpNext: 100,
+  inventory: {}, equipped: {}, soldered: {},
+  phase: 'BUY',
+  currentTabLeft: 'shop', currentTabRight: 'inv', currentTabMobile: null,
+  activeOrder: null,
+  staff: { solderer: false, tester: false },
+  upgrades: { solderSpeed: 1, screwSpeed: 1, marketing: 1 },
+  unlockedSkins: [0],
+  activeSkin: 0,
+  prestige: 1
+};
+
+// ============================================================
+// 3. DEVICE DETECTION
+// ============================================================
+function detectLayout() {
+  if (window.innerWidth < 700) return 'mobile';
+  if (window.matchMedia) {
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const hover = window.matchMedia('(hover: hover)').matches;
+    if (fine && hover) return 'desktop';
+  }
+  return 'mobile';
+}
+
+let currentLayout = null;
+
+function applyLayout() {
+  const layout = detectLayout();
+  if (layout === currentLayout) return;
+  currentLayout = layout;
+  document.body.classList.toggle('mobile-ui', layout === 'mobile');
+  document.body.classList.toggle('desktop-ui', layout === 'desktop');
+  state.currentTabMobile = null;
+  const mp = document.getElementById('mobile-panel');
+  if (mp) mp.classList.remove('open');
+  const mb = document.getElementById('mobile-backdrop');
+  if (mb) mb.classList.remove('open');
+  document.getElementById('workbench').classList.remove('panel-open');
+  document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+  updatePhoneScale();
+  renderUI();
+}
+
+window.addEventListener('resize', () => {
+  clearTimeout(window._rt);
+  window._rt = setTimeout(applyLayout, 100);
+});
+window.addEventListener('orientationchange', () => setTimeout(applyLayout, 250));
+
+// ============================================================
+// 4. TUTORIAL
+// ============================================================
+const TUT = {
+  welcome: { icon:'👋', title:'Добро пожаловать!', text:'Ты — владелец фабрики смартфонов. Покупай детали, собирай телефоны и продавай их.' },
+  shop: { icon:'🛒', title:'Шаг 1: Магазин', text:'Открой вкладку «Магазин» и купи по одной детали:<br>• CPU<br>• Камера<br>• Экран<br>• Батарея<br>• Корпус' },
+  open: { icon:'🔧', title:'Шаг 2: Крышка', text:'Нажми <b>«Снять крышку»</b> — откроется корпус телефона.' },
+  build: { icon:'🎒', title:'Шаг 3: Сборка', text:'Открой <b>«Инвентарь»</b> и тапни по каждой детали. Она встанет в свой слот.' },
+  solder: { icon:'🔥', title:'Шаг 4: Пайка', text:'На каждой детали появился <b>жёлтый контакт</b>.<br><br>👉 <b>Тапни по нему 3 раза</b>, чтобы припаять деталь.' },
+  screw: { icon:'🔩', title:'Шаг 5: Болты', text:'По углам телефона — 4 болта.<br><br>👉 <b>Тапни по каждому болту 4 раза</b>.' },
+  test: { icon:'🐛', title:'Шаг 6: Тестирование', text:'На экране появились баги.<br><br>👉 <b>Тапай по каждому</b>:<br>🔴 Обычный — 1 тап<br>🟣 Бронированный — 2 тапа' },
+  sell: { icon:'💸', title:'Шаг 7: Продажа!', text:'Телефон собран! Нажми <b>«Продать»</b>.' }
+};
+
+function showTutorial(key, force = false) {
+  if (document.querySelector('.tutorial-overlay')) return;
+  const storageKey = 'tut_v6_' + key;
+  if (!force && localStorage.getItem(storageKey)) return;
+  const step = TUT[key];
+  if (!step) return;
+
+  const ov = document.createElement('div');
+  ov.className = 'tutorial-overlay';
+  ov.innerHTML = `
+    <div class="tutorial-card">
+      <div class="tutorial-icon">${step.icon}</div>
+      <div class="tutorial-title">${step.title}</div>
+      <div class="tutorial-text">${step.text}</div>
+      <div class="tutorial-actions">
+        <button class="btn-buy" style="background:#333;box-shadow:0 3px 0 #111;">Закрыть</button>
+        <button class="btn-buy">Понятно!</button>
+      </div>
+    </div>
+  `;
+  const btns = ov.querySelectorAll('button');
+  btns[0].onclick = () => ov.remove();
+  btns[1].onclick = () => { ov.remove(); try { localStorage.setItem(storageKey,'1'); } catch(e){} };
+  document.body.appendChild(ov);
+}
+
+function openHelp() {
+  const map = { buy:'shop', open:'open', build:'build', solder:'solder', screw:'screw', test:'test', sell:'sell' };
+  showTutorial(map[state.phase.toLowerCase()] || 'shop', true);
+}
+
+// ============================================================
+// 5. AUDIO
+// ============================================================
+let actx;
+function initAudio() { try { if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+function playSound(f, t='sine', d=0.1, v=0.05) {
+  if (!actx) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + d);
+  } catch(e){}
+}
+const SND = {
+  buy: () => { playSound(400); setTimeout(()=>playSound(600), 50); },
+  snap: () => { playSound(800,'square',0.05); setTimeout(()=>playSound(1200,'square',0.05), 30); },
+  solderTick: () => playSound(900 + Math.random()*300, 'sawtooth', 0.03, 0.02),
+  solderDone: () => { [600,800,1000].forEach((f,i)=>setTimeout(()=>playSound(f,'triangle',0.08), i*60)); },
+  screw: () => playSound(200 + Math.random()*80, 'square', 0.05, 0.04),
+  screwDone: () => { [800,1000,1200].forEach((f,i)=>setTimeout(()=>playSound(f,'square',0.06), i*40)); },
+  bugHit: () => playSound(400, 'square', 0.05, 0.03),
+  bugKill: () => playSound(150, 'sawtooth', 0.1),
+  success: () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playSound(f,'triangle',0.15), i*80)); },
+  error: () => playSound(100, 'sawtooth', 0.2),
+  click: () => playSound(600, 'sine', 0.04, 0.03)
+};
+
+// ============================================================
+// 6. UI
+// ============================================================
+const $ = id => document.getElementById(id);
+const uiMoney = $('ui-money'), uiEra = $('ui-era'), uiLevel = $('ui-level');
+const leftContent = $('left-content'), rightContent = $('right-content'), mobileContent = $('mobile-content');
+const questText = $('quest-text'), cover = $('cover'), btnOpen = $('btn-open'), btnSell = $('btn-sell');
+const testScreen = $('test-screen'), workbench = $('workbench'), phoneWrapper = $('phone-wrapper');
+const mobilePanel = $('mobile-panel'), mobileBackdrop = $('mobile-backdrop');
+
+function switchTab(side, tab) {
+  if (side === 'left') state.currentTabLeft = tab;
+  else if (side === 'right') state.currentTabRight = tab;
+  else if (side === 'mobile') {
+    if (state.currentTabMobile === tab && mobilePanel.classList.contains('open')) {
+      closeMobilePanel(); return;
+    }
+    state.currentTabMobile = tab;
+    openMobilePanel();
+  }
+  renderUI();
+}
+
+function openMobilePanel() {
+  mobilePanel.classList.add('open');
+  mobileBackdrop.classList.add('open');
+  workbench.classList.add('panel-open');
+  document.querySelectorAll('.mobile-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.currentTabMobile));
+  updatePhoneScale();
+  renderMobile();
+}
+function closeMobilePanel() {
+  mobilePanel.classList.remove('open');
+  mobileBackdrop.classList.remove('open');
+  workbench.classList.remove('panel-open');
+  state.currentTabMobile = null;
+  document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+  updatePhoneScale();
+}
+
+const PHASE_HINTS = {
+  BUY:'🛒 Купите 5 деталей в магазине',
+  OPEN:'🔧 Нажмите «Снять»',
+  BUILD:'🎒 Тапните по детали в инвентаре',
+  SOLDER:'🔥 Тапните по контактам 3 раза',
+  SCREW:'🔩 Тапните по болтам (4 раза)',
+  TEST:'🐛 Уничтожьте всех багов',
+  SELL:'💸 Продайте телефон!'
+};
+
+function updateUI() {
+  uiMoney.textContent = Math.floor(state.money).toLocaleString('ru-RU');
+  uiEra.textContent = state.era;
+  uiLevel.textContent = state.level;
+  questText.textContent = PHASE_HINTS[state.phase] || '';
+  questText.classList.toggle('pulse', state.phase === 'OPEN' || state.phase === 'SELL');
+  btnOpen.disabled = (state.phase !== 'OPEN' && state.phase !== 'BUILD');
+  btnOpen.textContent = cover.classList.contains('open') ? '🔒 Закрыть' : '🔧 Снять';
+  btnSell.disabled = (state.phase !== 'SELL');
+}
+
+function renderUI() {
+  updateUI();
+  if (currentLayout === 'desktop') {
+    renderDesktopLeft();
+    renderDesktopRight();
+  } else {
+    renderMobile();
+  }
+}
+
+function renderDesktopLeft() {
+  const tabs = document.querySelectorAll('#side-left .tab');
+  tabs[0].classList.toggle('active', state.currentTabLeft === 'shop');
+  tabs[1].classList.toggle('active', state.currentTabLeft === 'upgrades');
+  tabs[2].classList.toggle('active', state.currentTabLeft === 'skins');
+  leftContent.innerHTML = '';
+  renderContent(state.currentTabLeft, leftContent);
+}
+
+function renderDesktopRight() {
+  const tabs = document.querySelectorAll('#side-right .tab');
+  tabs[0].classList.toggle('active', state.currentTabRight === 'inv');
+  tabs[1].classList.toggle('active', state.currentTabRight === 'orders');
+  tabs[2].classList.toggle('active', state.currentTabRight === 'staff');
+  rightContent.innerHTML = '';
+  renderContent(state.currentTabRight, rightContent);
+}
+
+function renderMobile() {
+  if (!state.currentTabMobile) return;
+  mobileContent.innerHTML = '';
+  renderContent(state.currentTabMobile, mobileContent);
+}
+
+function renderContent(tab, c) {
+  if (tab === 'shop') renderShop(c);
+  else if (tab === 'upgrades') renderUpgrades(c);
+  else if (tab === 'skins') renderSkins(c);
+  else if (tab === 'inv') renderInventory(c);
+  else if (tab === 'orders') renderOrders(c);
+  else if (tab === 'staff') renderStaff(c);
+}
+
+function renderShop(c) {
+  const catNames = { processor:'🔲 Процессоры', camera:'📷 Камеры', screen:'📱 Экраны', battery:'🔋 Батареи', chassis:'🧱 Корпуса' };
+  for (let cat in DB) {
+    const items = DB[cat].filter(it => it.era <= state.era);
+    if (!items.length) continue;
+    const h = document.createElement('div');
+    h.style.cssText = 'font-family:var(--font-t);font-size:11px;color:#888;padding:8px 4px 2px;font-weight:700;';
+    h.textContent = catNames[cat];
+    c.appendChild(h);
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'shop-card';
+      div.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-stats">💰 +$${Math.floor(item.value * state.upgrades.marketing * state.prestige)}</div>
+        </div>
+        <button class="btn-buy" ${state.money < item.cost ? 'disabled' : ''}>$${item.cost}</button>
+      `;
+      div.querySelector('button').onclick = () => buyPart(item.id);
+      c.appendChild(div);
+    });
+  }
+}
+
+function renderUpgrades(c) {
+  const add = (title, sub, fn, cost) => {
+    const div = document.createElement('div');
+    div.className = 'shop-card';
+    div.innerHTML = `
+      <div class="item-info"><div class="item-name">${title}</div><div class="item-stats">${sub}</div></div>
+      <button class="btn-buy" ${state.money < cost ? 'disabled' : ''}>$${cost}</button>
+    `;
+    div.querySelector('button').onclick = fn;
+    c.appendChild(div);
+  };
+  add('🔧 Скорость пайки', `Ур. ${state.upgrades.solderSpeed}`, () => upgrade('solderSpeed', 1000*state.upgrades.solderSpeed), 1000*state.upgrades.solderSpeed);
+  add('🔩 Скорость закрутки', `Ур. ${state.upgrades.screwSpeed}`, () => upgrade('screwSpeed', 1500*state.upgrades.screwSpeed), 1500*state.upgrades.screwSpeed);
+  add('📈 Маркетинг', `+${(state.upgrades.marketing-1)*10}% к цене`, () => upgrade('marketing', 2000*state.upgrades.marketing), 2000*state.upgrades.marketing);
+}
+
+function renderSkins(c) {
+  SKINS.forEach((skin, i) => {
+    const unlocked = state.unlockedSkins.includes(i);
+    const active = state.activeSkin === i;
+    const div = document.createElement('div');
+    div.className = 'shop-card';
+    div.innerHTML = `
+      <div class="item-info"><div class="item-name">${skin.name}</div><div class="item-stats">Бонус: +$${skin.bonus}</div></div>
+      ${unlocked
+        ? `<button class="btn-buy" ${active?'disabled':''}>${active?'✓':'Выбрать'}</button>`
+        : `<button class="btn-buy" ${state.money<skin.cost?'disabled':''}>$${skin.cost}</button>`}
+    `;
+    div.querySelector('button').onclick = () => unlocked ? setSkin(i) : buySkin(i, skin.cost);
+    c.appendChild(div);
+  });
+}
+
+function renderInventory(c) {
+  const hint = document.createElement('div');
+  hint.style.cssText = 'font-size:11px;text-align:center;padding:6px;font-family:var(--font-t);line-height:1.35;';
+  if (!cover.classList.contains('open')) {
+    hint.textContent = '⚠️ Сначала снимите крышку';
+    hint.style.color = 'var(--gold)';
+  } else if (state.phase === 'BUILD') {
+    hint.textContent = '👆 Тапните по детали — она встанет в слот';
+    hint.style.color = 'var(--accent)';
+  } else {
+    hint.textContent = '✅ Все детали установлены';
+  }
+  c.appendChild(hint);
+
+  const grid = document.createElement('div');
+  grid.className = 'inv-grid';
+  let hasItems = false;
+  for (let id in state.inventory) {
+    if (state.inventory[id] <= 0) continue;
+    hasItems = true;
+    const item = findItem(id);
+    if (!item) continue;
+    const div = document.createElement('div');
+    div.className = 'inv-item';
+    const canPlace = cover.classList.contains('open') && state.phase === 'BUILD' && !state.equipped[item.type];
+    if (canPlace) div.classList.add('pulse-hint');
+    div.innerHTML = `
+      <div class="count">${state.inventory[id]}</div>
+      <div class="icon-big">${item.icon}</div>
+      <div class="name">${item.name}</div>
+    `;
+    div.onclick = () => tryPlaceItem(item);
+    grid.appendChild(div);
+  }
+  if (!hasItems) {
+    const e = document.createElement('div');
+    e.style.cssText = 'color:#555;text-align:center;padding:20px;font-size:12px;grid-column:1/-1;';
+    e.textContent = '📦 Пусто. Купите детали в магазине.';
+    grid.appendChild(e);
+  }
+  c.appendChild(grid);
+}
+
+function renderOrders(c) {
+  if (!state.activeOrder) generateOrder();
+  const o = state.activeOrder;
+  const div = document.createElement('div');
+  div.className = 'shop-card';
+  div.style.cssText = 'flex-direction:column;align-items:flex-start;';
+  div.style.borderColor = o.isVip ? 'var(--gold)' : 'var(--accent)';
+  div.innerHTML = `
+    <div style="color:${o.isVip?'var(--gold)':'var(--accent)'};font-size:11px;font-weight:700;margin-bottom:4px;">
+      ${o.isVip ? '👑 VIP-КЛИЕНТ' : '📋 ЗАКАЗ'}
+    </div>
+    <div class="item-name">Нужен: ${o.reqName}</div>
+    <div class="item-stats" style="color:var(--accent);font-size:13px;margin-top:4px;font-weight:700;">Бонус: +$${o.bonus}</div>
+  `;
+  c.appendChild(div);
+  const btn = document.createElement('button');
+  btn.className = 'btn-buy';
+  btn.style.cssText = 'width:100%;margin-top:8px;background:#444;box-shadow:0 3px 0 #222;';
+  btn.textContent = '🔄 Обновить';
+  btn.onclick = () => { state.activeOrder = null; renderUI(); SND.click(); };
+  c.appendChild(btn);
+}
+
+function renderStaff(c) {
+  const add = (title, desc, key, cost) => {
+    const hired = state.staff[key];
+    const div = document.createElement('div');
+    div.className = 'staff-card';
+    div.innerHTML = `
+      <div class="staff-title">${title}</div>
+      <div style="font-size:11px;color:#888;">${desc}</div>
+      <button class="btn-buy" ${hired||state.money<cost?'disabled':''}>${hired?'✓ Нанят':'Нанять за $'+cost}</button>
+    `;
+    if (!hired) div.querySelector('button').onclick = () => hire(key, cost);
+    c.appendChild(div);
+  };
+  add('👨‍🔧 Авто-паяльщик', 'Сам паяет и закручивает', 'solderer', 5000);
+  add('🕵️ Тестировщик', 'Сам уничтожает баги', 'tester', 8000);
+}
+
+// ============================================================
+// 7. ECONOMY
+// ============================================================
+function findItem(id) {
+  for (let c in DB) { const it = DB[c].find(x => x.id === id); if (it) return it; }
+  return null;
+}
+
+function buyPart(id) {
+  const item = findItem(id);
+  if (!item || state.money < item.cost) { SND.error(); return; }
+  state.money -= item.cost;
+  state.inventory[id] = (state.inventory[id] || 0) + 1;
+  SND.buy();
+  if (state.phase === 'BUY') {
+    state.phase = 'OPEN';
+    setTimeout(() => showTutorial('open'), 250);
+  }
+  save(); renderUI();
+}
+
+function upgrade(type, cost) {
+  if (state.money < cost) { SND.error(); return; }
+  state.money -= cost; state.upgrades[type]++;
+  SND.success(); save(); renderUI();
+}
+
+function hire(type, cost) {
+  if (state.money < cost) { SND.error(); return; }
+  state.money -= cost; state.staff[type] = true;
+  SND.success(); save(); renderUI();
+  if (type === 'tester' && state.phase === 'TEST') setTimeout(finishTesting, 1500);
+}
+
+function buySkin(i, cost) {
+  if (state.money < cost) { SND.error(); return; }
+  state.money -= cost; state.unlockedSkins.push(i);
+  SND.success(); save(); renderUI();
+}
+
+function setSkin(i) {
+  state.activeSkin = i;
+  cover.style.background = SKINS[i].color;
+  SND.click(); save(); renderUI();
+}
+
+function generateOrder() {
+  const types = ['processor','camera','screen','battery','chassis'];
+  const type = types[Math.floor(Math.random()*types.length)];
+  const valid = DB[type].filter(p => p.era <= state.era);
+  const req = valid[Math.floor(Math.random()*valid.length)];
+  const isVip = Math.random() > 0.8;
+  state.activeOrder = {
+    reqId: req.id, reqName: req.name,
+    bonus: Math.floor(req.value * (isVip ? 3 : 1.5) * state.upgrades.marketing * state.prestige),
+    isVip
+  };
+}
+
+// ============================================================
+// 8. BUILD & RESET
+// ============================================================
+function toggleCover() {
+  if (state.phase !== 'OPEN' && state.phase !== 'BUILD') return;
+  cover.classList.toggle('open');
+  playSound(300);
+  if (cover.classList.contains('open')) {
+    state.phase = 'BUILD';
+    setTimeout(() => showTutorial('build'), 300);
+  } else {
+    state.phase = 'OPEN';
+  }
+  save(); renderUI();
+}
+
+function tryPlaceItem(item) {
+  if (!cover.classList.contains('open')) {
+    spawnText(window.innerWidth/2, window.innerHeight/2, '❌ Сначала снимите крышку!', 'var(--danger)');
+    SND.error(); return;
+  }
+  if (state.phase !== 'BUILD') {
+    spawnText(window.innerWidth/2, window.innerHeight/2, '❌ Сейчас не время собирать', 'var(--danger)');
+    SND.error(); return;
+  }
+  if (state.equipped[item.type]) {
+    spawnText(window.innerWidth/2, window.innerHeight/2, '❌ Слот занят!', 'var(--danger)');
+    SND.error(); return;
+  }
+  const slot = document.querySelector(`.slot[data-type="${item.type}"]`);
+  if (!slot) return;
+  state.inventory[item.id]--;
+  if (state.inventory[item.id] <= 0) delete state.inventory[item.id];
+  installPart(slot, item);
+  SND.snap();
+  save(); renderUI();
+
+  const eqCount = Object.keys(state.equipped).length;
+  if (eqCount === 5) {
+    state.phase = 'SOLDER';
+    closeMobilePanel();
+    updateUI();
+    document.querySelectorAll('.slot').forEach(s => {
+      const type = s.dataset.type;
+      if (state.equipped[type] && !state.soldered[type]) activateSolderUI(s, type);
+    });
+    setTimeout(() => showTutorial('solder'), 300);
+    if (state.staff.solderer) autoSolderAll();
+  }
+}
+
+function installPart(slot, item) {
+  const type = slot.dataset.type;
+  state.equipped[type] = item;
+  state.soldered[type] = false;
+  const mClass = { processor:'m-cpu', camera:'m-cam', battery:'m-bat', screen:'m-scr', chassis:'m-chs' }[type];
+  const inner = type === 'processor' ? '<div class="m-cpu-lid"></div>' : type === 'camera' ? '<div class="m-cam-lens"></div>' : '';
+  slot.innerHTML = `
+    <div class="part"><div class="${mClass}">${inner}</div></div>
+    <div class="solder-overlay" data-type="${type}">
+      <div class="solder-pad"><span class="pad-emoji">🔥</span></div>
+    </div>
+  `;
+}
+
+function resetPhone() {
+  if (state.phase === 'BUY') return;
+  if (confirm('Сбросить телефон? Все детали вернутся в инвентарь.')) {
+    for (let type in state.equipped) {
+      const it = state.equipped[type];
+      if (it) state.inventory[it.id] = (state.inventory[it.id] || 0) + 1;
+    }
+    resetAllUI();
+    spawnText(window.innerWidth/2, window.innerHeight/2, '🔄 Сброшено', 'var(--accent)');
+  }
+}
+
+// ============================================================
+// 9. SOLDERING (Tap 3 times)
+// ============================================================
+function activateSolderUI(slot, type) {
+  const overlay = slot.querySelector('.solder-overlay');
+  if (!overlay) return;
+  overlay.classList.add('active');
+  const pad = overlay.querySelector('.solder-pad');
+  if (!pad || pad.classList.contains('done')) return;
+
+  let taps = 0;
+  
+  const handler = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (pad.classList.contains('done')) return;
+    
+    taps++;
+    SND.solderTick();
+    const rect = pad.getBoundingClientRect();
+    spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 5);
+    
+    const p = (taps / 3) * 100;
+    pad.style.setProperty('--p', p + '%');
+    
+    // Pulse effect
+    pad.animate([
+      { transform: 'translate(-50%, -50%) scale(1.15)' },
+      { transform: 'translate(-50%, -50%) scale(1)' }
+    ], { duration: 150 });
+    
+    if (taps >= 3) {
+      pad.classList.add('done');
+      pad.style.setProperty('--p', '100%');
+      pad.innerHTML = '<span class="pad-emoji">✅</span>';
+      SND.solderDone();
+      spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 12);
+      completeSolder(type);
+    }
+  };
+  
+  if (pad._handler) pad.removeEventListener('pointerdown', pad._handler);
+  pad._handler = handler;
+  pad.addEventListener('pointerdown', handler);
+}
+
+function completeSolder(type) {
+  state.soldered[type] = true;
+  save();
+  
+  if (Object.values(state.soldered).filter(v => v).length === 5) {
+    state.phase = 'SCREW';
+    cover.classList.remove('open');
+    activateScrews();
+    updateUI();
+    setTimeout(() => showTutorial('screw'), 300);
+    save();
+    if (state.staff.solderer) autoScrewAll();
+  }
+}
+
+function autoSolderAll() {
+  if (state.phase !== 'SOLDER') return;
+  let delay = 300;
+  Object.keys(state.equipped).forEach(type => {
+    if (!state.soldered[type]) {
+      setTimeout(() => {
+        const slot = document.querySelector(`.slot[data-type="${type}"]`);
+        if (slot) {
+          const pad = slot.querySelector('.solder-pad');
+          if (pad) {
+            pad.classList.add('done');
+            pad.style.setProperty('--p', '100%');
+            pad.innerHTML = '<span class="pad-emoji">✅</span>';
+          }
+        }
+        state.soldered[type] = true;
+        SND.solderDone();
+        if (Object.values(state.soldered).filter(v => v).length === 5) {
+          state.phase = 'SCREW';
+          cover.classList.remove('open');
+          activateScrews();
+          updateUI(); save();
+          if (state.staff.solderer) autoScrewAll();
+        }
+      }, delay);
+      delay += 300;
+    }
+  });
+}
+
+// ============================================================
+// 10. SCREWS
+// ============================================================
+function activateScrews() {
+  document.querySelectorAll('.screw').forEach(screw => {
+    screw.classList.add('active');
+    screw.classList.remove('done');
+    screw.style.setProperty('--rot', '0deg');
+    const prog = screw.querySelector('.screw-progress');
+    if (prog) prog.style.setProperty('--sp', '0%');
+
+    let taps = 0;
+    const handler = (e) => {
+      if (state.phase !== 'SCREW' || screw.classList.contains('done')) return;
+      e.preventDefault(); e.stopPropagation();
+      taps++;
+      SND.screw();
+      screw.style.setProperty('--rot', (taps * 90) + 'deg');
+      const rect = screw.getBoundingClientRect();
+      spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 3);
+      if (prog) prog.style.setProperty('--sp', (taps * 25) + '%');
+
+      if (taps >= 4) {
+        screw.classList.add('done');
+        SND.screwDone();
+        spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 12);
+        checkScrewsDone();
+      }
+    };
+    if (screw._handler) screw.removeEventListener('pointerdown', screw._handler);
+    screw._handler = handler;
+    screw.addEventListener('pointerdown', handler);
+  });
+}
+
+function checkScrewsDone() {
+  if (Array.from(document.querySelectorAll('.screw')).every(s => s.classList.contains('done'))) {
+    state.phase = 'TEST';
+    document.querySelectorAll('.screw').forEach(s => s.classList.remove('active'));
+    startTestGame();
+    updateUI(); save();
+    setTimeout(() => showTutorial('test'), 400);
+  }
+}
+
+function autoScrewAll() {
+  if (state.phase !== 'SCREW') return;
+  let delay = 300;
+  document.querySelectorAll('.screw').forEach(screw => {
+    if (!screw.classList.contains('done')) {
+      setTimeout(() => {
+        screw.classList.add('done');
+        const prog = screw.querySelector('.screw-progress');
+        if (prog) prog.style.setProperty('--sp', '100%');
+        screw.style.setProperty('--rot', '360deg');
+        SND.screwDone();
+        if (Array.from(document.querySelectorAll('.screw')).every(s => s.classList.contains('done'))) {
+          state.phase = 'TEST';
+          document.querySelectorAll('.screw').forEach(s => s.classList.remove('active'));
+          startTestGame();
+          updateUI(); save();
+        }
+      }, delay);
+      delay += 250;
+    }
+  });
+}
+
+// ============================================================
+// 11. TESTING
+// ============================================================
+const BUGS_TO_KILL = 6;
+let testState = null;
+
+function startTestGame() {
+  testScreen.classList.add('active', 'glitch');
+  testScreen.classList.remove('screen-ok');
+  testScreen.innerHTML = '';
+  testState = { spawned: 0, killed: 0, bugs: [], intervals: [] };
+
+  const counter = document.createElement('div');
+  counter.className = 'test-counter';
+  counter.id = 'test-counter';
+  counter.textContent = `0 / ${BUGS_TO_KILL}`;
+  testScreen.appendChild(counter);
+
+  if (state.staff.tester) {
+    setTimeout(finishTesting, 1500);
+    return;
+  }
+
+  const spawnNext = () => {
+    if (!testState || testState.spawned >= BUGS_TO_KILL) return;
+    testState.spawned++;
+    createBug();
+    if (testState.spawned < BUGS_TO_KILL) {
+      setTimeout(spawnNext, 450 + Math.random() * 350);
+    }
+  };
+  setTimeout(spawnNext, 200);
+}
+
+function createBug() {
+  const bug = document.createElement('div');
+  bug.className = 'bug';
+  const isArmored = Math.random() > 0.65;
+  if (isArmored) bug.classList.add('armored');
+  let hp = isArmored ? 2 : 1;
+  let x = 12 + Math.random() * 65;
+  let y = 14 + Math.random() * 60;
+  bug.style.left = x + '%';
+  bug.style.top = y + '%';
+  bug.textContent = isArmored ? '🛡' : '✕';
+
+  // Сделал багов медленнее (0.6 вместо 1.5)
+  let vx = (Math.random() - 0.5) * 0.6;
+  let vy = (Math.random() - 0.5) * 0.6;
+  let alive = true;
+
+  const moveInterval = setInterval(() => {
+    if (!alive || !testState) { clearInterval(moveInterval); return; }
+    x += vx; y += vy;
+    if (x < 5 || x > 80) { vx = -vx; x = Math.max(5, Math.min(80, x)); }
+    if (y < 8 || y > 72) { vy = -vy; y = Math.max(8, Math.min(72, y)); }
+    bug.style.left = x + '%';
+    bug.style.top = y + '%';
+  }, 50);
+  if (testState) testState.intervals.push(moveInterval);
+
+  const hit = (e) => {
+    e.stopPropagation(); e.preventDefault();
+    if (!alive) return;
+    hp--;
+    SND.bugHit();
+    const rect = bug.getBoundingClientRect();
+    spawnSparks(rect.left + rect.width/2, rect.top + rect.height/2, 5);
+    bug.classList.add('hit');
+    setTimeout(() => bug.classList.remove('hit'), 100);
+
+    if (hp <= 0) {
+      alive = false;
+      clearInterval(moveInterval);
+      bug.style.transform = 'scale(0)';
+      bug.style.opacity = '0';
+      setTimeout(() => bug.remove(), 150);
+      SND.bugKill();
+      if (testState) {
+        testState.killed++;
+        const c = document.getElementById('test-counter');
+        if (c) c.textContent = `${testState.killed} / ${BUGS_TO_KILL}`;
+        if (testState.killed >= BUGS_TO_KILL) finishTesting();
+      }
+    } else {
+      bug.style.transform = 'scale(0.85)';
+      setTimeout(() => { if (alive) bug.style.transform = 'scale(1)'; }, 150);
+    }
+  };
+  bug.addEventListener('pointerdown', hit);
+  testScreen.appendChild(bug);
+}
+
+function finishTesting() {
+  if (!testState) return;
+  testState.intervals.forEach(i => clearInterval(i));
+  testState.bugs.forEach(b => { if (b.parentElement) b.remove(); });
+  testScreen.querySelectorAll('.bug').forEach(b => b.remove());
+  testState = null;
+  state.phase = 'SELL';
+  testScreen.classList.remove('glitch');
+  testScreen.classList.add('screen-ok');
+  testScreen.innerHTML = `<div class="ok-text">✓</div>`;
+  SND.success();
+  updateUI(); save();
+  setTimeout(() => showTutorial('sell'), 400);
+}
+
+// ============================================================
+// 12. SELL
+// ============================================================
+function sellPhone() {
+  if (state.phase !== 'SELL') return;
+  let total = 0, orderMatch = false;
+  for (let type in state.equipped) {
+    total += state.equipped[type].value * state.upgrades.marketing * state.prestige;
+    if (state.activeOrder && state.equipped[type].id === state.activeOrder.reqId) orderMatch = true;
+  }
+  total += SKINS[state.activeSkin].bonus;
+  if (orderMatch) {
+    total += state.activeOrder.bonus;
+    state.activeOrder = null;
+    generateOrder();
+    spawnText(window.innerWidth/2, window.innerHeight/2 - 60, '✅ Заказ выполнен!', 'var(--gold)');
+  }
+  state.money += Math.floor(total);
+  state.xp += Math.floor(total / 10);
+  let leveled = false;
+  while (state.xp >= state.xpNext) {
+    state.xp -= state.xpNext;
+    state.level++;
+    state.xpNext = Math.floor(state.xpNext * 1.5);
+    leveled = true;
+    if (state.level === 5) state.era = 2015;
+    if (state.level === 10) state.era = 2020;
+    if (state.level === 15) state.era = 2025;
+  }
+  if (leveled) {
+    spawnText(window.innerWidth/2, window.innerHeight/2 - 100, '⬆ LEVEL UP!', 'var(--accent)');
+    SND.success();
+  }
+  spawnText(window.innerWidth/2, window.innerHeight/2, `+$${Math.floor(total)}`, 'var(--gold)');
+  SND.buy();
+  save(); resetAllUI();
+}
+
+// ============================================================
+// 13. UTILS
+// ============================================================
+function resetAllUI() {
+  state.phase = 'BUY';
+  state.equipped = {};
+  state.soldered = {};
+  if (testState) testState.intervals.forEach(i => clearInterval(i));
+  testState = null;
+  document.querySelectorAll('.slot').forEach(s => {
+    s.innerHTML = `<span class="hint">${SLOT_NAMES[s.dataset.type]}</span>`;
+  });
+  testScreen.className = 'screen';
+  testScreen.innerHTML = '';
+  cover.classList.remove('open');
+  document.querySelectorAll('.screw').forEach(s => {
+    s.classList.remove('done', 'active');
+    s.style.setProperty('--rot', '0deg');
+    const prog = s.querySelector('.screw-progress');
+    if (prog) prog.style.setProperty('--sp', '0%');
+  });
+  save(); renderUI();
+}
+
+function resetCamera() {
+  document.getElementById('phone').style.transform = 'rotateX(15deg) rotateY(-20deg)';
+  rot = { x: 15, y: -20 };
+}
+
+function spawnSparks(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    const a = Math.random() * Math.PI * 2;
+    const d = 25 + Math.random() * 45;
+    s.style.setProperty('--tx', Math.cos(a)*d + 'px');
+    s.style.setProperty('--ty', Math.sin(a)*d + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 600);
+  }
+}
+
+function spawnText(x, y, txt, color) {
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = txt;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+// ============================================================
+// 14. 3D ROTATION
+// ============================================================
+let isRot = false, pm = { x:0, y:0 }, rot = { x:15, y:-20 };
+
+workbench.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.slot') || e.target.closest('.controls') || e.target.closest('.screen')
+   || e.target.closest('.screw') || e.target.closest('.mobile-tab-bar')
+   || e.target.closest('.mobile-panel') || e.target.closest('.mobile-backdrop')
+   || e.target.closest('.solder-pad')) return;
+  isRot = true;
+  pm = { x:e.clientX, y:e.clientY };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!isRot) return;
+  rot.y += (e.clientX - pm.x) * 0.5;
+  rot.x -= (e.clientY - pm.y) * 0.5;
+  rot.y = Math.max(-45, Math.min(45, rot.y));
+  rot.x = Math.max(-10, Math.min(60, rot.x));
+  document.getElementById('phone').style.transform = `rotateX(${rot.x}deg) rotateY(${rot.y}deg)`;
+  pm = { x:e.clientX, y:e.clientY };
+});
+window.addEventListener('pointerup', () => isRot = false);
+window.addEventListener('pointercancel', () => isRot = false);
+
+// ============================================================
+// 15. PHONE SCALE
+// ============================================================
+function updatePhoneScale() {
+  if (!workbench || !phoneWrapper) return;
+  const rect = workbench.getBoundingClientRect();
+  const panelOpen = workbench.classList.contains('panel-open');
+  let availH = rect.height - 140;
+  if (panelOpen) availH = rect.height * 0.42 - 60;
+  const availW = rect.width - 30;
+  const scale = Math.min(availH / 620, availW / 360, 1);
+  phoneWrapper.style.setProperty('--phone-scale', Math.max(0.4, scale));
+}
+
+// ============================================================
+// 16. SAVE/LOAD
+// ============================================================
+function save() {
+  try {
+    const s = { ...state };
+    delete s.currentTabMobile;
+    localStorage.setItem('cyberphone_v6', JSON.stringify(s));
+  } catch(e){}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('cyberphone_v6');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    Object.assign(state, s);
+    for (let type in state.equipped) {
+      const it = state.equipped[type];
+      if (it) state.inventory[it.id] = (state.inventory[it.id] || 0) + 1;
+    }
+    state.equipped = {};
+    state.soldered = {};
+    state.phase = 'BUY';
+    state.activeOrder = null;
+    state.currentTabMobile = null;
+    if (SKINS[state.activeSkin]) cover.style.background = SKINS[state.activeSkin].color;
+  } catch(e){}
+}
+
+// ============================================================
+// 17. INIT
+// ============================================================
+document.querySelectorAll('.mobile-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab('mobile', btn.dataset.tab));
+});
+
+initAudio();
+load();
+applyLayout();
+updatePhoneScale();
+if (!state.activeOrder) generateOrder();
+renderUI();
+if (!localStorage.getItem('tut_v6_welcome')) {
+  setTimeout(() => showTutorial('welcome'), 400);
+}
+
+document.addEventListener('touchmove', (e) => {
+  if (e.target.closest('.panel-content') || e.target.closest('.screen') || e.target.closest('.solder-pad')) return;
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('pointerdown', () => {
+  if (actx && actx.state === 'suspended') actx.resume();
+}, { once: true });
+</script>
+</body>
+</html>
