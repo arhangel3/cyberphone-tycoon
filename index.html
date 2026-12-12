@@ -1148,6 +1148,8 @@ function answerQuiz(chosen, body) {
       reward = ' Это повторение — без дополнительной награды.';
     }
   }
+  const progress = body.querySelector('.quiz-progress');
+  if (progress) progress.textContent = `Вопрос ${state.quizIndex + 1} из ${QUIZ.length} · правильных: ${Object.keys(state.quizCorrect || {}).length}`;
   const slot = body.querySelector('.quiz-slot');
   slot.innerHTML = `
     <div class="quiz-feedback ${correct ? '' : 'bad'}">${correct ? '✅ Верно!' : '❌ Не совсем.'} ${q.explain}${reward}</div>
