@@ -1132,6 +1132,15 @@
   @keyframes achIn { from { opacity: 0; transform: translateY(-14px) scale(0.95); } to { opacity: 1; transform: none; } }
   @keyframes achOut { to { opacity: 0; transform: translateY(-10px) scale(0.96); } }
   .help-btn.muted { color: #666; border-color: #222; text-shadow: none; }
+  .help-btn.gift { border-color: #6b5a1e; color: var(--gold); animation: giftPulse 1.8s ease-in-out infinite; }
+  @keyframes giftPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(255,215,0,0); transform: scale(1); }
+    50% { box-shadow: 0 0 12px rgba(255,215,0,0.55); transform: scale(1.06); }
+  }
+  .no-fx .bg-grid, .no-fx .cover-sheen, .no-fx .workbench::before, .no-fx .quest-bar.pulse,
+  .no-fx .ok-text, .no-fx .help-btn.gift, .no-fx .inv-item.pulse-hint { animation: none !important; }
+  .qbar { height: 6px; border-radius: 4px; background: #1c1c26; overflow: hidden; margin-top: 6px; }
+  .qbar-fill { height: 100%; background: linear-gradient(90deg, #00ffcc, #00b35f); border-radius: 4px; transition: width 0.3s; }
   .cover-sheen {
     position: absolute; inset: 0; border-radius: 42px; z-index: 2; pointer-events: none;
     background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.14) 50%, transparent 62%);
@@ -1156,6 +1165,10 @@
   }
   .workbench::before { animation: glowPulse 5s ease-in-out infinite; }
 
+  @media (max-width: 480px) {
+    .school-tabs { gap: 4px; padding: 0 10px 8px; }
+    .school-tab { padding: 5px 6px; font-size: 8px; }
+  }
   /* ===== EFFECTS ===== */
   .spark {
     position: fixed; width: 6px; height: 6px;
@@ -1216,6 +1229,7 @@
     <div class="stat money">💵<span id="ui-money">5000</span></div>
     <div class="stat era">📅<span id="ui-era">2010</span></div>
     <div class="stat xp">⭐<span id="ui-level">1</span></div>
+    <button class="help-btn gift" id="btn-day" onclick="claimDailyBonus()" aria-label="Ежедневный бонус" title="Ежедневный бонус">🎁</button>
     <button class="help-btn" id="btn-sound" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
     <button class="help-btn" onclick="openSchool('howto')" aria-label="Школа">?</button>
   </div>
@@ -1308,35 +1322,40 @@ const DB = {
     { id:'cpu2', name:'Snapdragon 810', cost:500, value:1200, era:2015, type:'processor', icon:'🔳' },
     { id:'cpu3', name:'Apple A13', cost:2000, value:5000, era:2020, type:'processor', icon:'⬛' },
     { id:'cpu4', name:'Apple A18 Pro', cost:5000, value:12000, era:2025, type:'processor', icon:'⚫' },
-    { id:'cpu5', name:'Нейрочип N1', cost:12000, value:30000, era:2025, type:'processor', icon:'🧬' }
+    { id:'cpu5', name:'Нейрочип N1', cost:12000, value:30000, era:2025, type:'processor', icon:'🧬' },
+    { id:'cpu6', name:'Квантовый Q1', cost:25000, value:60000, era:2030, type:'processor', icon:'⚛️' }
   ],
   camera: [
     { id:'cam1', name:'5MP Sensor', cost:80, value:200, era:2010, type:'camera', icon:'📷' },
     { id:'cam2', name:'Sony 12MP', cost:400, value:1000, era:2015, type:'camera', icon:'📸' },
     { id:'cam3', name:'Samsung 108MP', cost:1500, value:4000, era:2020, type:'camera', icon:'🔭' },
     { id:'cam4', name:'Samsung 200MP', cost:4000, value:10000, era:2025, type:'camera', icon:'🔬' },
-    { id:'cam5', name:'Leica 1" Sensor', cost:9000, value:22000, era:2025, type:'camera', icon:'🎥' }
+    { id:'cam5', name:'Leica 1" Sensor', cost:9000, value:22000, era:2025, type:'camera', icon:'🎥' },
+    { id:'cam6', name:'Голокамера 8K', cost:20000, value:48000, era:2030, type:'camera', icon:'🌀' }
   ],
   screen: [
     { id:'scr1', name:'LCD 60Hz', cost:120, value:300, era:2010, type:'screen', icon:'📱' },
     { id:'scr2', name:'OLED 90Hz', cost:600, value:1500, era:2015, type:'screen', icon:'📲' },
     { id:'scr3', name:'LTPO 120Hz', cost:2500, value:6000, era:2020, type:'screen', icon:'🖥' },
     { id:'scr4', name:'Foldable OLED', cost:6000, value:15000, era:2025, type:'screen', icon:'📺' },
-    { id:'scr5', name:'MicroLED 240Hz', cost:12000, value:30000, era:2025, type:'screen', icon:'🔆' }
+    { id:'scr5', name:'MicroLED 240Hz', cost:12000, value:30000, era:2025, type:'screen', icon:'🔆' },
+    { id:'scr6', name:'Голо-экран 16K', cost:25000, value:60000, era:2030, type:'screen', icon:'🪩' }
   ],
   battery: [
     { id:'bat1', name:'2000mAh', cost:50, value:150, era:2010, type:'battery', icon:'🔋' },
     { id:'bat2', name:'4000mAh', cost:300, value:800, era:2015, type:'battery', icon:'🔌' },
     { id:'bat3', name:'6000mAh', cost:1200, value:3000, era:2020, type:'battery', icon:'⚡' },
     { id:'bat4', name:'Graphene', cost:3000, value:8000, era:2025, type:'battery', icon:'💥' },
-    { id:'bat5', name:'Solid-State 8000', cost:8000, value:18000, era:2025, type:'battery', icon:'🧪' }
+    { id:'bat5', name:'Solid-State 8000', cost:8000, value:18000, era:2025, type:'battery', icon:'🧪' },
+    { id:'bat6', name:'Фотонная 12000', cost:18000, value:42000, era:2030, type:'battery', icon:'💠' }
   ],
   chassis: [
     { id:'chs1', name:'Plastic', cost:40, value:100, era:2010, type:'chassis', icon:'🧱' },
     { id:'chs2', name:'Aluminum', cost:250, value:600, era:2015, type:'chassis', icon:'🥫' },
     { id:'chs3', name:'Titanium', cost:1000, value:2500, era:2020, type:'chassis', icon:'⚙️' },
     { id:'chs4', name:'Carbon Fiber', cost:2500, value:6000, era:2025, type:'chassis', icon:'🏁' },
-    { id:'chs5', name:'Aerospace Alloy', cost:7000, value:16000, era:2025, type:'chassis', icon:'🛰' }
+    { id:'chs5', name:'Aerospace Alloy', cost:7000, value:16000, era:2025, type:'chassis', icon:'🛰' },
+    { id:'chs6', name:'Умный металл', cost:15000, value:36000, era:2030, type:'chassis', icon:'🧊' }
   ]
 };
 
@@ -1344,7 +1363,9 @@ const SKINS = [
   { name:'Стандарт', color:'linear-gradient(135deg, #2a2a2a, #111)', cost:0, bonus:0 },
   { name:'Золото', color:'linear-gradient(135deg, #ffd700, #b8860b)', cost:5000, bonus:500 },
   { name:'Неон', color:'linear-gradient(135deg, #00ffcc, #005544)', cost:15000, bonus:1500 },
-  { name:'Киберпанк', color:'linear-gradient(135deg, #ff00ff, #00ffff)', cost:50000, bonus:5000 }
+  { name:'Киберпанк', color:'linear-gradient(135deg, #ff00ff, #00ffff)', cost:50000, bonus:5000 },
+  { name:'Ретро', color:'linear-gradient(135deg, #ffb347, #b34700)', cost:30000, bonus:3000 },
+  { name:'Хром', color:'linear-gradient(135deg, #f2f5f8, #8d98a5 45%, #dfe5ec)', cost:100000, bonus:8000 }
 ];
 
 const PHONE_MODELS = {
@@ -1361,7 +1382,7 @@ const PART_INFO = {
     long: 'Процессор берёт команды из памяти, декодирует их и выполняет вычисления. У него есть ядра — независимые вычислительные блоки. Больше ядер и выше частота — быстрее игры и приложения, но выше расход энергии.',
     where: 'В слот CPU на материнской плате — это место, где телефон выполняет вычисления.',
     fact: 'Частота в гигагерцах (ГГц) — это миллиарды тактов в секунду.',
-    game: 'Snapdragon S1 → Snapdragon 810 → Apple A13 → Apple A18 Pro → Нейрочип N1'
+    game: 'Snapdragon S1 → Snapdragon 810 → Apple A13 → Apple A18 Pro → Нейрочип N1 → Квантовый Q1'
   },
   camera: {
     icon: '📷', title: 'Камера',
@@ -1369,7 +1390,7 @@ const PART_INFO = {
     long: 'Свет проходит через линзу и попадает на матрицу — сенсор из миллионов светочувствительных точек. Чем больше мегапикселей, тем больше деталей, но качество зависит ещё от размера сенсора, оптики и обработки изображения.',
     where: 'В верхнюю часть корпуса, объективом наружу — там, где камера смотрит на мир.',
     fact: '12 МП — это 12 миллионов пикселей на матрице.',
-    game: '5MP → Sony 12MP → Samsung 108MP → Samsung 200MP → Leica 1"'
+    game: '5MP → Sony 12MP → Samsung 108MP → Samsung 200MP → Leica 1" → Голокамера 8K'
   },
   screen: {
     icon: '📱', title: 'Экран (дисплей)',
@@ -1377,7 +1398,7 @@ const PART_INFO = {
     long: 'Каждый пиксель состоит из субпикселей красного, зелёного и синего цвета. В LCD подсветка светит через фильтры, а в OLED пиксели светятся сами. Частота обновления показывает, сколько раз в секунду меняется картинка: 60 Гц — 60 раз, 120 Гц — 120 раз.',
     where: 'В переднюю часть корпуса — это то, что ты видишь и трогаешь.',
     fact: 'Гц (герц) — это одно обновление в секунду.',
-    game: 'LCD 60Hz → OLED 90Hz → LTPO 120Hz → Foldable OLED → MicroLED 240Hz'
+    game: 'LCD 60Hz → OLED 90Hz → LTPO 120Hz → Foldable OLED → MicroLED 240Hz → Голо-экран 16K'
   },
   battery: {
     icon: '🔋', title: 'Батарея',
@@ -1385,7 +1406,7 @@ const PART_INFO = {
     long: 'В телефонах чаще всего стоят литий-ионные аккумуляторы: при зарядке ионы двигаются в одну сторону, при разрядке — в другую. Ёмкость в мА·ч показывает, сколько заряда помещается: 4000 мА·ч — это примерно 4 ампера в течение часа.',
     where: 'В нижнюю часть корпуса — батарея питает все детали телефона.',
     fact: 'мА·ч — миллиампер-час, единица ёмкости аккумулятора.',
-    game: '2000mAh → 4000mAh → 6000mAh → Graphene → Solid-State 8000'
+    game: '2000mAh → 4000mAh → 6000mAh → Graphene → Solid-State 8000 → Фотонная 12000'
   },
   chassis: {
     icon: '🧱', title: 'Корпус',
@@ -1393,7 +1414,7 @@ const PART_INFO = {
     long: 'Корпус соединяет детали и защищает их от ударов и пыли. Материал влияет на вес, прочность и теплоотвод: пластик дешевле, алюминий легче и прочнее, титан ещё прочнее, а углеволокно лёгкое и жёсткое.',
     where: 'Это основа корпуса: в него вставляются все остальные детали.',
     fact: 'Металлический корпус помогает отводить тепло от процессора.',
-    game: 'Plastic → Aluminum → Titanium → Carbon Fiber → Aerospace Alloy'
+    game: 'Plastic → Aluminum → Titanium → Carbon Fiber → Aerospace Alloy → Умный металл'
   }
 };
 
@@ -1450,7 +1471,13 @@ const ACHIEVEMENTS = [
   { id:'era2020', icon:'📅', name:'Новое десятилетие', desc:'Открой эпоху 2020 года.', check:s => s.era >= 2020 },
   { id:'era2025', icon:'🚀', name:'Будущее', desc:'Открой эпоху 2025 года.', check:s => s.era >= 2025 },
   { id:'collector', icon:'📚', name:'Всезнайка', desc:'Изучи все пять деталей.', check:s => Object.keys(s.learnedParts||{}).length >= 5 },
-  { id:'earned', icon:'💰', name:'Богач', desc:'Заработай всего $100 000 на продажах.', check:s => (s.stats.earned||0) >= 100000 }
+  { id:'earned', icon:'💰', name:'Богач', desc:'Заработай всего $100 000 на продажах.', check:s => (s.stats.earned||0) >= 100000 },
+  { id:'sold10', icon:'🏭', name:'Фабрика', desc:'Продай 10 телефонов.', check:s => (s.stats.sold||0) >= 10 },
+  { id:'daily', icon:'🎁', name:'С подарком!', desc:'Получи ежедневный бонус.', check:s => (s.stats.dailyClaimed||0) >= 1 },
+  { id:'quests', icon:'🎯', name:'Задание выполнено', desc:'Выполни хотя бы одно ежедневное задание.', check:s => (s.stats.questsDone||0) >= 1 },
+  { id:'era2030', icon:'🛸', name:'Из будущего', desc:'Открой эпоху 2030 года.', check:s => s.era >= 2030 },
+  { id:'ultra_fast', icon:'🏎', name:'Молния', desc:'Собери и продай телефон быстрее 30 секунд.', check:s => (s.stats.bestTime||0) > 0 && (s.stats.bestTime||0) <= 30 },
+  { id:'loyal_max', icon:'🤝', name:'Любимый мастер', desc:'Прокачай постоянных клиентов до максимума.', check:s => (s.upgrades.loyalty||1) >= 5 }
 ];
 
 // ============================================================
@@ -1463,12 +1490,13 @@ let state = {
   currentTabLeft: 'shop', currentTabRight: 'inv', currentTabMobile: null,
   activeOrder: null,
   staff: { solderer: false, tester: false },
-  upgrades: { solderSpeed: 1, screwSpeed: 1, marketing: 1, tools: 1, quality: 1 },
+  upgrades: { solderSpeed: 1, screwSpeed: 1, marketing: 1, tools: 1, quality: 1, loyalty: 1 },
   unlockedSkins: [0],
   activeSkin: 0,
   prestige: 1,
   unlimitedMoney: true,
   sound: true,
+  fx: true,
   phoneModel: 'iphone',
   learnedParts: {},
   partExplained: {},
@@ -1476,13 +1504,70 @@ let state = {
   quizIndex: 0,
   quizOffered: false,
   achievements: {},
-  stats: { bought: 0, kits: 0, assembled: 0, sold: 0, earned: 0, orders: 0, fastSales: 0, modelSales: {} },
+  stats: { bought: 0, kits: 0, assembled: 0, sold: 0, earned: 0, orders: 0, fastSales: 0, modelSales: {}, dailyClaimed: 0, questsDone: 0, bestSale: 0, bestTime: 0 },
+  daily: null,
   buildStart: null,
   speedBonus: 0
 };
 
 function defaultStats() {
-  return { bought: 0, kits: 0, assembled: 0, sold: 0, earned: 0, orders: 0, fastSales: 0, modelSales: {} };
+  return { bought: 0, kits: 0, assembled: 0, sold: 0, earned: 0, orders: 0, fastSales: 0, modelSales: {}, dailyClaimed: 0, questsDone: 0, bestSale: 0, bestTime: 0 };
+}
+
+const DAILY_BONUS = { money: 500, xp: 10 };
+const DAILY_QUESTS = [
+  { id:'buy5', key:'bought', title:'Купи 5 деталей в магазине', target:5, reward:{ money:200, xp:5 } },
+  { id:'sold1', key:'sold', title:'Продай 1 телефон', target:1, reward:{ money:300, xp:5 } },
+  { id:'sold3', key:'sold', title:'Продай 3 телефона', target:3, reward:{ money:800, xp:10 } },
+  { id:'quiz3', key:'quiz', title:'Дай 3 правильных ответа в викторине', target:3, reward:{ money:250, xp:5 } }
+];
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function ensureDaily() {
+  const today = todayStr();
+  if (!state.daily || state.daily.date !== today) {
+    state.daily = { date: today, bonusClaimed: false, bought: 0, sold: 0, quiz: 0, claimed: {} };
+    save();
+  }
+  if (!state.daily.claimed) state.daily.claimed = {};
+  return state.daily;
+}
+
+function claimDailyBonus() {
+  const d = ensureDaily();
+  if (d.bonusClaimed) return;
+  d.bonusClaimed = true;
+  state.money += DAILY_BONUS.money;
+  if (!state.stats) state.stats = defaultStats();
+  state.stats.dailyClaimed = (state.stats.dailyClaimed || 0) + 1;
+  const lvl = addXP(DAILY_BONUS.xp);
+  SND.success();
+  spawnText(window.innerWidth/2, window.innerHeight/2 - 40, `🎁 +$${DAILY_BONUS.money} и +${DAILY_BONUS.xp} XP`, 'var(--gold)');
+  if (lvl.leveled) spawnText(window.innerWidth/2, window.innerHeight/2 - 100, '⬆ LEVEL UP!', 'var(--accent)');
+  save(); renderUI();
+}
+
+function checkDailyQuests() {
+  const d = ensureDaily();
+  let changed = false;
+  for (const q of DAILY_QUESTS) {
+    if (d.claimed[q.id]) continue;
+    if ((d[q.key] || 0) >= q.target) {
+      d.claimed[q.id] = true;
+      state.money += q.reward.money;
+      if (!state.stats) state.stats = defaultStats();
+      state.stats.questsDone = (state.stats.questsDone || 0) + 1;
+      addXP(q.reward.xp);
+      showAchToast({ icon: '🎯', name: `Задание: ${q.title}` });
+      spawnText(window.innerWidth/2, window.innerHeight/2 - 70, `🎯 +$${q.reward.money} и +${q.reward.xp} XP`, 'var(--gold)');
+      changed = true;
+    }
+  }
+  if (changed) save();
 }
 
 // ============================================================
@@ -1583,9 +1668,19 @@ let schoolHighlight = null;
 
 function closeSchool() {
   document.querySelectorAll('.school-overlay').forEach(o => o.remove());
+  flushPendingExplanation();
+}
+
+let pendingExplanation = null;
+function flushPendingExplanation() {
+  if (!pendingExplanation) return;
+  const next = pendingExplanation;
+  pendingExplanation = null;
+  setTimeout(() => { if (next) showPartExplanation(next); }, 80);
 }
 
 function openSchool(tab = 'howto', partType = null) {
+  pendingExplanation = null;
   schoolTab = tab || 'howto';
   schoolHighlight = partType || null;
   renderSchool();
@@ -1606,7 +1701,7 @@ function renderSchool() {
       <button class="school-close" aria-label="Закрыть">✕</button>
     </div>
     <div class="school-tabs">
-      ${[['howto','📖 Как играть'],['parts','🔧 Детали'],['glossary','📚 Словарь'],['quiz','🧠 Проверь себя'],['ach','🏆 Достижения'],['settings','⚙️ Настройки']].map(([id,label]) => `<button class="school-tab ${schoolTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('')}
+      ${[['howto','📖 Как играть'],['parts','🔧 Детали'],['glossary','📚 Словарь'],['quiz','🧠 Проверь себя'],['quests','🎯 Задания'],['ach','🏆 Достижения'],['stats','📊 Статистика'],['settings','⚙️ Настройки']].map(([id,label]) => `<button class="school-tab ${schoolTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('')}
     </div>
     <div class="school-body"></div>
   `;
@@ -1621,6 +1716,78 @@ function renderSchool() {
 }
 
 function renderSchoolBody(body) {
+  if (schoolTab === 'quests') {
+    const d = ensureDaily();
+    const doneCount = DAILY_QUESTS.filter(q => d.claimed[q.id]).length;
+    const parts = (d.date || '').split('-');
+    const niceDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : '';
+    body.innerHTML = `
+      <div class="quiz-progress">Задания на ${niceDate} · выполнено ${doneCount} / ${DAILY_QUESTS.length}</div>
+      <p>Каждый день задания обновляются. Прогресс сохраняется до конца дня.</p>
+      <h3>🎁 Ежедневный бонус</h3>
+      <div class="lesson-card">
+        <div class="lesson-icon">🎁</div>
+        <div>
+          <div class="lesson-title">${d.bonusClaimed ? 'Бонус уже получен' : `Бонус дня: +$${DAILY_BONUS.money} и +${DAILY_BONUS.xp} XP`}</div>
+          <div class="lesson-text">${d.bonusClaimed ? 'Возвращайся завтра за новым подарком.' : 'Заходи каждый день и забирай подарок.'}</div>
+          ${d.bonusClaimed ? '' : '<button class="btn-buy" id="quest-bonus" style="margin-top:6px;">Забрать бонус</button>'}
+        </div>
+      </div>
+      <h3>🎯 Задания дня</h3>
+      ${DAILY_QUESTS.map(q => {
+        const cur = Math.min(q.target, d[q.key] || 0);
+        const done = !!d.claimed[q.id];
+        const pct = Math.round(cur / q.target * 100);
+        return `<div class="lesson-card" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="lesson-icon">${done ? '✅' : '🎯'}</div>
+            <div style="flex:1;min-width:0;"><div class="lesson-title">${q.title}</div><div class="lesson-text">Награда: +$${q.reward.money} и +${q.reward.xp} XP · ${cur}/${q.target}</div></div>
+            <div style="font-family:var(--font-t);font-size:10px;color:${done ? 'var(--accent)' : '#888'};">${done ? 'ГОТОВО' : pct + '%'}</div>
+          </div>
+          <div class="qbar"><div class="qbar-fill" style="width:${done ? 100 : pct}%"></div></div>
+        </div>`;
+      }).join('')}
+      <p style="font-size:11px;color:#777;">Новые задания появятся завтра.</p>
+    `;
+    const qb = body.querySelector('#quest-bonus');
+    if (qb) qb.onclick = () => { claimDailyBonus(); renderSchool(); };
+    return;
+  }
+
+  if (schoolTab === 'stats') {
+    const st = state.stats || {};
+    const achCount = ACHIEVEMENTS.filter(a => state.achievements && state.achievements[a.id]).length;
+    const fav = Object.entries(st.modelSales || {}).sort((a, b) => b[1] - a[1])[0];
+    const favName = fav ? (((PHONE_MODELS[fav[0]] || {}).name || fav[0]) + ' × ' + fav[1]) : '—';
+    const quizScore = Object.keys(state.quizCorrect || {}).length;
+    const learned = Object.keys(state.learnedParts || {}).length;
+    const bestTime = st.bestTime ? `${st.bestTime.toFixed(1)} с` : '—';
+    const rows = [
+      ['💸', 'Продано телефонов', st.sold || 0],
+      ['💰', 'Заработано всего', '$' + Math.round(st.earned || 0).toLocaleString('ru-RU')],
+      ['🏆', 'Лучшая продажа', st.bestSale ? '$' + st.bestSale.toLocaleString('ru-RU') : '—'],
+      ['⚡', 'Лучшее время сборки', bestTime],
+      ['📦', 'Заказов выполнено', st.orders || 0],
+      ['🏭', 'Быстрых продаж (+15%)', st.fastSales || 0],
+      ['🛒', 'Деталей куплено', st.bought || 0],
+      ['🧰', 'Комплектов куплено', st.kits || 0],
+      ['📱', 'Любимая модель', favName],
+      ['🎓', 'Изучено деталей', `${learned} / 5`],
+      ['🧠', 'Викторина', `${quizScore} / ${QUIZ.length}`],
+      ['🏆', 'Достижения', `${achCount} / ${ACHIEVEMENTS.length}`],
+      ['⭐', 'Уровень и эпоха', `${state.level} · ${state.era}`],
+      ['🎯', 'Заданий выполнено', st.questsDone || 0]
+    ];
+    body.innerHTML = `
+      <div class="quiz-progress">Статистика мастерской</div>
+      <p>Здесь видно, как ты играешь: сколько заработал, как быстро собираешь и что уже открыл.</p>
+      <div class="ach-list">
+        ${rows.map(([icon, name, val]) => `<div class="ach-item on"><div class="ach-icon">${icon}</div><div><div class="ach-name">${name}</div></div><div class="ach-state" style="color:#fff;font-family:var(--font-t);font-size:11px;">${val}</div></div>`).join('')}
+      </div>
+    `;
+    return;
+  }
+
   if (schoolTab === 'ach') {
     const unlocked = ACHIEVEMENTS.filter(a => state.achievements && state.achievements[a.id]).length;
     body.innerHTML = `
@@ -1650,6 +1817,18 @@ function renderSchoolBody(body) {
         <div><div class="lesson-title">Деньги: ${state.unlimitedMoney ? 'безлимит' : 'обычный режим'}</div><div class="lesson-text">Для проекта можно включить безлимит и пробовать любые детали.</div>
         <button class="btn-buy" id="toggle-money" style="margin-top:6px;background:#444;box-shadow:0 3px 0 #222;">${state.unlimitedMoney ? 'Включить обычный режим' : 'Включить безлимит'}</button></div>
       </div>
+      <h3>Анимации</h3>
+      <div class="lesson-card">
+        <div class="lesson-icon">${state.fx === false ? '🪫' : '✨'}</div>
+        <div><div class="lesson-title">Эффекты: ${state.fx === false ? 'выключены' : 'включены'}</div><div class="lesson-text">Фон, блики и пульсации. Можно выключить на слабом устройстве.</div>
+        <button class="btn-buy" id="toggle-fx" style="margin-top:6px;background:#444;box-shadow:0 3px 0 #222;">${state.fx === false ? 'Включить эффекты' : 'Выключить эффекты'}</button></div>
+      </div>
+      <h3>Подсказки</h3>
+      <div class="lesson-card">
+        <div class="lesson-icon">💡</div>
+        <div><div class="lesson-title">Снова показать обучение</div><div class="lesson-text">Шаги-подсказки появятся заново при следующей сборке.</div>
+        <button class="btn-buy" id="reset-tutorials" style="margin-top:6px;background:#444;box-shadow:0 3px 0 #222;">Сбросить подсказки</button></div>
+      </div>
       <h3>Сброс</h3>
       <div class="lesson-card">
         <div class="lesson-icon">🧹</div>
@@ -1659,6 +1838,8 @@ function renderSchoolBody(body) {
     `;
     body.querySelector('#toggle-sound').onclick = () => { toggleSound(); renderSchool(); };
     body.querySelector('#toggle-money').onclick = () => { toggleMoney(); renderSchool(); };
+    body.querySelector('#toggle-fx').onclick = () => { toggleFx(); renderSchool(); };
+    body.querySelector('#reset-tutorials').onclick = resetTutorials;
     body.querySelector('#hard-reset').onclick = hardReset;
     return;
   }
@@ -1756,6 +1937,10 @@ function renderSchoolBody(body) {
     ].map(([i,t,d]) => `<div class="lesson-card"><div class="lesson-icon">${i}</div><div><div class="lesson-title">${t}</div><div class="lesson-text">${d}</div></div></div>`).join('')}
     <h3>Чему учит игра</h3>
     <p>Ты узнаешь, что делают процессор, камера, экран, батарея и корпус, что означают мегапиксели, герцы, мА·ч и нанометры. А ещё — как из деталей получается готовый телефон.</p>
+    <h3>Подарки и задания</h3>
+    <p>🎁 Кнопка подарка в шапке даёт ежедневный бонус: +$500 и +10 XP. 🎯 Во вкладке «Задания» каждый день появляются 4 мини-задания с наградами — за покупки, продажи и правильные ответы в викторине. 📊 Во вкладке «Статистика» видно твои рекорды.</p>
+    <h3>Быстрые клавиши (на компьютере)</h3>
+    <p>Пробел — снять или закрыть крышку, S — продать телефон, H — открыть школу, G — забрать подарок дня, Esc — закрыть окно.</p>
     <div class="quiz-actions">
       <button class="btn-buy" id="school-hint">Подсказка по шагу</button>
       <button class="btn-buy" id="school-quiz" style="background:#444;box-shadow:0 3px 0 #222;">Проверь себя</button>
@@ -1786,6 +1971,23 @@ function updateSoundButton() {
   btn.textContent = state.sound ? '🔊' : '🔇';
   btn.classList.toggle('muted', !state.sound);
   btn.title = state.sound ? 'Звук включён' : 'Звук выключен';
+}
+
+function toggleFx() {
+  state.fx = state.fx === false ? true : false;
+  save();
+  updateUI();
+}
+
+function resetTutorials() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('tut_v6_')) localStorage.removeItem(k);
+    }
+  } catch(e) {}
+  SND.click();
+  spawnText(window.innerWidth/2, window.innerHeight/2, '💡 Подсказки снова включены', 'var(--accent)');
 }
 
 function hardReset() {
@@ -1846,6 +2048,8 @@ function answerQuiz(chosen, body) {
       state.quizCorrect[q.id] = true;
       state.money += 150;
       const lvl = addXP(5);
+      const dq = ensureDaily();
+      dq.quiz = (dq.quiz || 0) + 1;
       reward = ' +$150 и +5 XP.';
       if (lvl.leveled) SND.success();
     } else {
@@ -1872,7 +2076,7 @@ function answerQuiz(chosen, body) {
 function showPartExplanation(item) {
   const info = PART_INFO[item.type];
   if (!info) return;
-  if (document.querySelector('.school-overlay')) return;
+  if (document.querySelector('.school-overlay')) { pendingExplanation = item; return; }
   if (window._buildTutTimer) { clearTimeout(window._buildTutTimer); window._buildTutTimer = null; }
   document.querySelectorAll('.tutorial-overlay').forEach(o => o.remove());
   const ov = document.createElement('div');
@@ -1903,13 +2107,13 @@ function showPartExplanation(item) {
   `;
   ov.appendChild(card);
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { ov.remove(); flushPendingExplanation(); };
   card.querySelector('.school-close').onclick = close;
   card.querySelector('#part-ok').onclick = close;
   ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
 }
 
-function showAfterSaleOffer() {
+function showAfterSaleOffer(total) {
   if (document.querySelector('.school-overlay')) return;
   const ov = document.createElement('div');
   ov.className = 'school-overlay';
@@ -1920,14 +2124,15 @@ function showAfterSaleOffer() {
     <div class="school-head">
       <div>
         <div class="school-title">✅ Телефон продан!</div>
-        <div class="school-sub">Ты прошёл полный цикл: детали → сборка → пайка → болты → тест → продажа.</div>
+        <div class="school-sub">Ты прошёл полный цикл: детали → сборка → пайка → болты → тест → продажа.${total ? ` Выручка: $${Number(total).toLocaleString('ru-RU')}.` : ''}</div>
       </div>
       <button class="school-close" aria-label="Закрыть">✕</button>
     </div>
     <div class="school-body">
-      <p>Что дальше? Можно собрать новый телефон или проверить, что ты запомнил.</p>
-      <button class="btn-buy" id="after-quiz" style="width:100%;margin-bottom:6px;">🧠 Проверить знания</button>
-      <button class="btn-buy" id="after-new" style="width:100%;margin-bottom:6px;background:#444;box-shadow:0 3px 0 #222;">🧰 Собрать новый</button>
+      <p>Что дальше? Можно собрать новый телефон, проверить задания или ответить на вопросы викторины.</p>
+      <button class="btn-buy" id="after-new" style="width:100%;margin-bottom:6px;">🧰 Собрать новый</button>
+      <button class="btn-buy" id="after-quests" style="width:100%;margin-bottom:6px;background:#444;box-shadow:0 3px 0 #222;">🎯 Задания и бонус</button>
+      <button class="btn-buy" id="after-quiz" style="width:100%;margin-bottom:6px;background:#444;box-shadow:0 3px 0 #222;">🧠 Проверить знания</button>
       <button class="btn-buy" id="after-later" style="width:100%;background:#333;box-shadow:0 3px 0 #111;">Позже</button>
     </div>
   `;
@@ -1936,6 +2141,7 @@ function showAfterSaleOffer() {
   const close = () => ov.remove();
   card.querySelector('.school-close').onclick = close;
   card.querySelector('#after-quiz').onclick = () => { close(); openSchool('quiz'); };
+  card.querySelector('#after-quests').onclick = () => { close(); openSchool('quests'); };
   card.querySelector('#after-new').onclick = () => { close(); buyKit(); };
   card.querySelector('#after-later').onclick = close;
   ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
@@ -2039,10 +2245,15 @@ function getQuestHint() {
 }
 
 function updateUI() {
+  ensureDaily();
+  checkDailyQuests();
+  document.body.classList.toggle('no-fx', state.fx === false);
   uiMoney.textContent = state.unlimitedMoney ? '∞' : Math.floor(state.money).toLocaleString('ru-RU');
   uiMoney.parentElement.title = state.unlimitedMoney ? 'Безлимитные деньги (включаются в Школе)' : 'Деньги';
   uiEra.textContent = state.era;
   uiLevel.textContent = state.level;
+  const gift = $('btn-day');
+  if (gift) gift.style.display = state.daily && state.daily.bonusClaimed ? 'none' : '';
   const xpFill = $('ui-xp-fill');
   if (xpFill) {
     const pct = Math.max(0, Math.min(100, (state.xp / state.xpNext) * 100));
@@ -2158,11 +2369,14 @@ function renderUpgrades(c) {
   const screwMax = state.upgrades.screwSpeed >= 4;
   const toolsMax = state.upgrades.tools >= 4;
   const qualityMax = state.upgrades.quality >= 5;
+  const loyaltyMax = (state.upgrades.loyalty || 1) >= 5;
+  const loyaltyLvl = state.upgrades.loyalty || 1;
   add('🔧 Скорость пайки', `Ур. ${state.upgrades.solderSpeed} · тапов: ${solderTaps()}`, () => upgrade('solderSpeed', 1000*state.upgrades.solderSpeed), 1000*state.upgrades.solderSpeed, solderMax);
   add('🔩 Скорость закрутки', `Ур. ${state.upgrades.screwSpeed} · тапов: ${screwTaps()}`, () => upgrade('screwSpeed', 1500*state.upgrades.screwSpeed), 1500*state.upgrades.screwSpeed, screwMax);
   add('📈 Маркетинг', `+${(state.upgrades.marketing-1)*10}% к цене`, () => upgrade('marketing', 2000*state.upgrades.marketing), 2000*state.upgrades.marketing);
   add('🛠 Инструменты', `Ур. ${state.upgrades.tools} · скидка на детали ${Math.round(Math.min(0.6, (state.upgrades.tools - 1) * 0.15) * 100)}%`, () => upgrade('tools', 3000*state.upgrades.tools), 3000*state.upgrades.tools, toolsMax);
   add('🧪 Контроль качества', `Ур. ${state.upgrades.quality} · +${(state.upgrades.quality-1)*10}% опыта за продажу`, () => upgrade('quality', 4000*state.upgrades.quality), 4000*state.upgrades.quality, qualityMax);
+  add('🤝 Постоянные клиенты', `Ур. ${loyaltyLvl} · +${(loyaltyLvl-1)*5}% к бонусу заказа`, () => upgrade('loyalty', 5000*loyaltyLvl), 5000*loyaltyLvl, loyaltyMax);
 }
 
 function renderSkins(c) {
@@ -2301,6 +2515,8 @@ function buyPart(id) {
   state.inventory[id] = (state.inventory[id] || 0) + 1;
   if (!state.stats) state.stats = defaultStats();
   state.stats.bought = (state.stats.bought || 0) + 1;
+  const dq = ensureDaily();
+  dq.bought = (dq.bought || 0) + 1;
   SND.buy();
   if (state.phase === 'BUY') {
     state.phase = 'OPEN';
@@ -2350,7 +2566,7 @@ function buyKit() {
 }
 
 function upgrade(type, cost) {
-  const caps = { solderSpeed: 3, screwSpeed: 4, tools: 4, quality: 5 };
+  const caps = { solderSpeed: 3, screwSpeed: 4, tools: 4, quality: 5, loyalty: 5 };
   if (caps[type] && (state.upgrades[type] || 1) >= caps[type]) return;
   if (!hasMoney(cost)) { SND.error(); return; }
   spend(cost); state.upgrades[type] = (state.upgrades[type] || 1) + 1;
@@ -2790,6 +3006,8 @@ function finishTesting() {
   if (state.buildStart) {
     const secs = (Date.now() - state.buildStart) / 1000;
     state.speedBonus = secs <= 45 ? 0.15 : secs <= 90 ? 0.10 : secs <= 180 ? 0.05 : 0;
+    if (!state.stats) state.stats = defaultStats();
+    if (!state.stats.bestTime || secs < state.stats.bestTime) state.stats.bestTime = Math.round(secs * 10) / 10;
   } else {
     state.speedBonus = 0;
   }
@@ -2815,6 +3033,7 @@ function addXP(amount) {
     if (state.level === 5) { state.era = 2015; newEra = 2015; }
     if (state.level === 10) { state.era = 2020; newEra = 2020; }
     if (state.level === 15) { state.era = 2025; newEra = 2025; }
+    if (state.level === 20) { state.era = 2030; newEra = 2030; }
   }
   return { leveled, newEra };
 }
@@ -2833,7 +3052,7 @@ function saleTotal() {
   }
   const skin = SKINS[state.activeSkin];
   if (skin) total += skin.bonus;
-  if (orderMatches()) total += state.activeOrder.bonus;
+  if (orderMatches()) total += state.activeOrder.bonus * (1 + 0.05 * ((state.upgrades.loyalty || 1) - 1));
   if (state.speedBonus) total *= (1 + state.speedBonus);
   return Math.floor(total);
 }
@@ -2845,6 +3064,9 @@ function sellPhone() {
   if (!state.stats) state.stats = defaultStats();
   state.stats.sold = (state.stats.sold || 0) + 1;
   state.stats.earned = (state.stats.earned || 0) + total;
+  if (!state.stats.bestSale || total > state.stats.bestSale) state.stats.bestSale = total;
+  const daily = ensureDaily();
+  daily.sold = (daily.sold || 0) + 1;
   state.stats.modelSales = state.stats.modelSales || {};
   const soldModel = state.phoneModel || 'iphone';
   state.stats.modelSales[soldModel] = (state.stats.modelSales[soldModel] || 0) + 1;
@@ -2867,11 +3089,7 @@ function sellPhone() {
   spawnText(window.innerWidth/2, window.innerHeight/2, `+$${total.toLocaleString('ru-RU')}`, 'var(--gold)');
   SND.buy();
   save(); resetAllUI();
-  if (!state.quizOffered) {
-    state.quizOffered = true;
-    save();
-    setTimeout(showAfterSaleOffer, 450);
-  }
+  setTimeout(() => showAfterSaleOffer(total), 450);
 }
 
 // ============================================================
@@ -2883,6 +3101,7 @@ function resetAllUI() {
   state.soldered = {};
   state.buildStart = null;
   state.speedBonus = 0;
+  pendingExplanation = null;
   if (testState) testState.intervals.forEach(i => clearInterval(i));
   testState = null;
   document.querySelectorAll('.slot').forEach(s => {
@@ -2939,7 +3158,7 @@ workbench.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.slot') || e.target.closest('.controls') || e.target.closest('.screen')
    || e.target.closest('.screw') || e.target.closest('.mobile-tab-bar')
    || e.target.closest('.mobile-panel') || e.target.closest('.mobile-backdrop')
-   || e.target.closest('.solder-pad')) return;
+   || e.target.closest('.solder-pad') || e.target.closest('.model-switch') || e.target.closest('.quest-bar')) return;
   isRot = true;
   pm = { x:e.clientX, y:e.clientY };
 });
@@ -2993,12 +3212,14 @@ function load() {
     state.quizIndex = Math.max(0, Math.min(Number(state.quizIndex) || 0, QUIZ.length));
     state.unlimitedMoney = state.unlimitedMoney !== false;
     state.sound = state.sound !== false;
+    state.fx = state.fx !== false;
     state.phoneModel = PHONE_MODELS[state.phoneModel] ? state.phoneModel : 'iphone';
     state.quizOffered = !!state.quizOffered;
     state.achievements = state.achievements || {};
     state.stats = Object.assign(defaultStats(), state.stats || {});
     state.stats.modelSales = state.stats.modelSales || {};
-    state.upgrades = Object.assign({ solderSpeed: 1, screwSpeed: 1, marketing: 1, tools: 1, quality: 1 }, state.upgrades || {});
+    state.upgrades = Object.assign({ solderSpeed: 1, screwSpeed: 1, marketing: 1, tools: 1, quality: 1, loyalty: 1 }, state.upgrades || {});
+    if (!state.daily || typeof state.daily !== 'object') state.daily = null;
     state.buildStart = null;
     state.speedBonus = 0;
     for (let type in state.equipped) {
@@ -3026,6 +3247,22 @@ document.addEventListener('keydown', (e) => {
     closeSchool();
     document.querySelectorAll('.tutorial-overlay').forEach(o => o.remove());
     if (mobilePanel.classList.contains('open')) closeMobilePanel();
+    return;
+  }
+  if (e.repeat) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (document.querySelector('.school-overlay') || document.querySelector('.tutorial-overlay')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!btnOpen.disabled) toggleCover();
+  } else if (e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы') {
+    if (!btnSell.disabled) sellPhone();
+  } else if (e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р') {
+    openSchool('howto');
+  } else if (e.key === 'g' || e.key === 'G' || e.key === 'п' || e.key === 'П') {
+    const d = ensureDaily();
+    if (!d.bonusClaimed) claimDailyBonus();
   }
 });
 
